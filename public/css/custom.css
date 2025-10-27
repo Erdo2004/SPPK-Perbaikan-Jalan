@@ -1,0 +1,52 @@
+/* Sidebar styling */
+nav {
+    transition: all 0.3s;
+}
+nav .nav-link {
+    color: #333;
+    padding: 10px;
+    border-radius: 6px;
+    transition: background 0.2s, color 0.2s;
+}
+nav .nav-link:hover {
+    background: #007bff;
+    color: #fff !important;
+}
+
+/* Active menu */
+nav .nav-link.active {
+    background: #0d6efd;
+    color: #fff;
+}
+
+/* Card hover effect */
+.card {
+    border: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0px 6px 16px rgba(0, 0, 0, 0.1);
+}
+
+/* Header shadow */
+header {
+    box-shadow: 0px 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* Quick action hover */
+.list-group-item:hover {
+    background: #f8f9fa;
+    cursor: pointer;
+}
+
+
+body {
+    margin-left: 250px;
+}
+
+.nav-link.active {
+    background-color: #007bff;
+    color: white !important;
+    border-radius: 8px;
+}
