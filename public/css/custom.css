@@ -48,5 +48,5 @@ body {
 .nav-link.active {
     background-color: #007bff;
     color: white !important;
-    border-radius: 8px;
+    border-radius: 0px;
 }
