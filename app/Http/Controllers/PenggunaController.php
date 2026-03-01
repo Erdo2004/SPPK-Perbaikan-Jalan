@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
+use Carbon\Carbon; // <-- TAMBAHKAN INI
 
 class PenggunaController extends Controller
 {
@@ -40,30 +41,31 @@ class PenggunaController extends Controller
     }
 
     // Ambil data pengguna (untuk AJAX)
-   public function getPengguna($id)
-{
-    $user = User::find($id);
-    
-    if ($user) {
-        return response()->json([
-            'success' => true,
-            'data' => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-                'password' => $user->password, // Hash password
-                'role' => $user->role,
-                'desa' => $user->desa,
-                'status' => $user->status,
-                'telepon' => $user->telepon,
-                'created_at' => $user->created_at,
-                'updated_at' => $user->updated_at
-            ]
-        ]);
+    public function getPengguna($id)
+    {
+        $user = User::find($id);
+        
+        if ($user) {
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'password' => $user->password,
+                    'role' => $user->role,
+                    'desa' => $user->desa,
+                    'status' => $user->status,
+                    'telepon' => $user->telepon,
+                    'created_at' => $user->created_at,
+                    'updated_at' => $user->updated_at
+                ]
+            ]);
+        }
+        
+        return response()->json(['success' => false]);
     }
-    
-    return response()->json(['success' => false]);
-}
+
     // Update pengguna
     public function updatePengguna(Request $request, $id)
     {
@@ -89,11 +91,19 @@ class PenggunaController extends Controller
     // Hapus pengguna
     public function hapusPengguna($id)
     {
+        // Cek jika menghapus akun sendiri
         if ($id == Auth::id()) {
             return redirect()->route('admin.kelolaPengguna')->with('error', 'Tidak dapat menghapus akun sendiri');
         }
 
-        User::findOrFail($id)->delete();
+        $user = User::findOrFail($id);
+
+        // Cek apakah pengguna sedang online (aktivitas dalam 5 menit terakhir)
+        if ($user->last_activity && Carbon::parse($user->last_activity)->gt(now()->subMinutes(5))) {
+            return redirect()->route('admin.kelolaPengguna')->with('error', 'Tidak dapat menghapus pengguna yang sedang online.');
+        }
+
+        $user->delete();
         return redirect()->route('admin.kelolaPengguna')->with('success', 'Pengguna berhasil dihapus');
     }
 }

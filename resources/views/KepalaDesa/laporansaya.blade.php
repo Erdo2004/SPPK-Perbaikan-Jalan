@@ -380,30 +380,11 @@
             <div class="collapse navbar-collapse" id="navbarMain">
                 <ul class="navbar-nav mx-auto">
                     <li class="nav-item">
-                        <a class="nav-link" href="#home">
+                        <a class="nav-link" href="{{ route('dashboard') }}">
                             <i class="bi bi-house-door"></i> Beranda
                         </a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#alur">
-                            <i class="bi bi-diagram-3"></i> Alur Proses
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#status">
-                            <i class="bi bi-pie-chart"></i> Status
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#aktivitas">
-                            <i class="bi bi-activity"></i> Aktivitas
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#kontak">
-                            <i class="bi bi-envelope"></i> Kontak
-                        </a>
-                    </li>
+                    
                     <li class="nav-item">
                         <a class="nav-link" href="{{ route('lapor.create') }}">
                             <i class="bi bi-pencil-square"></i> Buat Laporan
@@ -502,14 +483,32 @@
                     </small>
                     <div>
                         <!-- LINK LANGSUNG -->
-                        <a href="/laporan/{{ $item->id }}" class="btn-custom btn-outline-secondary">
+                       <button type="button"
+                                class="btn-custom btn-outline-secondary btn-detail"
+                                data-bs-toggle="modal"
+                                data-bs-target="#detailModal"
+                                data-nama="{{ $item->nama_jalan }}"
+                                data-status="{{ $item->status }}"
+                                data-jenis="{{ $item->jenis_kerusakan }}"
+                                data-panjang="{{ $item->panjang }}"
+                                data-deskripsi="{{ $item->deskripsi }}"
+                                data-catatan="{{ $item->catatan_admin }}"
+                                data-created="{{ $item->created_at }}">
                             <i class="bi bi-eye me-1"></i> Detail
-                        </a>
+                        </button>
                         
                         @if($item->status == 'pending')
-                            <a href="/laporan/{{ $item->id }}/edit" class="btn-custom btn-outline-primary">
+                            <button type="button"
+                                    class="btn-custom btn-outline-primary btn-edit"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#editModal"
+                                    data-id="{{ $item->id }}"
+                                    data-nama="{{ $item->nama_jalan }}"
+                                    data-jenis="{{ $item->jenis_kerusakan }}"
+                                    data-panjang="{{ $item->panjang }}"
+                                    data-deskripsi="{{ $item->deskripsi }}">
                                 <i class="bi bi-pencil me-1"></i> Edit
-                            </a>
+                            </button>
                             
                             <form method="POST" action="/laporan/{{ $item->id }}" style="display: inline;">
                                 @csrf
@@ -557,5 +556,175 @@
             }
         });
     </script>
+    <div class="modal fade" id="detailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content rounded-4 shadow-lg border-0">
+
+            <div class="modal-header text-white"
+                 style="background: var(--gradient-primary);">
+                <h5 class="modal-title fw-bold">
+                    <i class="bi bi-file-text me-2"></i>Detail Laporan
+                </h5>
+                <button type="button"
+                        class="btn-close btn-close-white"
+                        data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body p-4" id="modalContent">
+            </div>
+
+        </div>
+    </div>
+</div>
+<script>
+document.querySelectorAll('.btn-detail').forEach(button => {
+    button.addEventListener('click', function () {
+
+        let nama = this.dataset.nama;
+        let status = this.dataset.status;
+        let jenis = this.dataset.jenis.replace('_',' ');
+        let panjang = this.dataset.panjang;
+        let deskripsi = this.dataset.deskripsi;
+        let catatan = this.dataset.catatan;
+        let created = new Date(this.dataset.created).toLocaleString();
+
+        let statusBadge = '';
+        if(status === 'pending'){
+            statusBadge = '<span class="status-badge status-pending">Pending</span>';
+        } else if(status === 'diproses'){
+            statusBadge = '<span class="status-badge status-diproses">Diproses</span>';
+        } else if(status === 'selesai'){
+            statusBadge = '<span class="status-badge status-selesai">Selesai</span>';
+        } else {
+            statusBadge = '<span class="status-badge status-ditolak">Ditolak</span>';
+        }
+
+        document.getElementById('modalContent').innerHTML = `
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <strong>Nama Jalan:</strong>
+                    <p>${nama}</p>
+                </div>
+                <div class="col-md-6">
+                    <strong>Status:</strong><br>
+                    ${statusBadge}
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <strong>Jenis Kerusakan:</strong>
+                    <p>${jenis}</p>
+                </div>
+                <div class="col-md-6">
+                    <strong>Panjang:</strong>
+                    <p>${panjang} meter</p>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <strong>Deskripsi:</strong>
+                <p>${deskripsi}</p>
+            </div>
+
+            ${catatan ? `
+                <div class="alert alert-info rounded-3">
+                    <strong>Catatan Admin:</strong>
+                    <p class="mb-0 mt-2">${catatan}</p>
+                </div>
+            ` : ''}
+
+            <div class="text-muted">
+                Dibuat: ${created}
+            </div>
+        `;
+    });
+});
+</script>
+
+            <!-- Header -->
+            <div class="modal-header text-white"
+                 style="background: var(--gradient-primary); border-radius: 16px 16px 0 0;">
+                <h5 class="modal-title fw-bold">
+                    <i class="bi bi-file-text me-2"></i>Detail Laporan
+                </h5>
+                <button type="button" class="btn-close btn-close-white"
+                        data-bs-dismiss="modal"></button>
+            </div>
+     <!-- Modal Edit -->
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content rounded-4 shadow-lg border-0">
+
+            <div class="modal-header text-white" style="background: var(--gradient-primary);">
+                <h5 class="modal-title fw-bold">
+                    <i class="bi bi-pencil-square me-2"></i>Edit Laporan
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <form method="POST" id="editForm" action="">
+                @csrf
+                @method('PUT')
+
+                <div class="modal-body p-4">
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Nama Jalan</label>
+                        <input type="text" name="nama_jalan" id="editNama" class="form-control rounded-3" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Jenis Kerusakan</label>
+                        <select name="jenis_kerusakan" id="editJenis" class="form-select rounded-3" required>
+                            <option value="sedang">Sedang</option>
+                            <option value="rusak">Rusak</option>
+                            <option value="rusak_parah">Rusak Parah</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Panjang (meter)</label>
+                        <input type="number" name="panjang" id="editPanjang" class="form-control rounded-3" step="0.1" min="1" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Deskripsi</label>
+                        <textarea name="deskripsi" id="editDeskripsi" class="form-control rounded-3" rows="4" required></textarea>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4">
+                        <i class="bi bi-save me-1"></i> Update
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    // Script untuk mengisi data ke modal edit
+    document.querySelectorAll('.btn-edit').forEach(button => {
+        button.addEventListener('click', function () {
+            const id = this.dataset.id;
+            const nama = this.dataset.nama;
+            const jenis = this.dataset.jenis;
+            const panjang = this.dataset.panjang;
+            const deskripsi = this.dataset.deskripsi;
+
+            // Set action form dengan ID laporan
+            document.getElementById('editForm').action = `/laporan/${id}`; // Sesuaikan dengan route Anda
+            document.getElementById('editNama').value = nama;
+            document.getElementById('editJenis').value = jenis;
+            document.getElementById('editPanjang').value = panjang;
+            document.getElementById('editDeskripsi').value = deskripsi;
+        });
+    });
+</script>
 </body>
 </html>

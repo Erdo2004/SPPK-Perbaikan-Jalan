@@ -92,17 +92,17 @@
                                 <td class="text-center">{{ number_format($k->bobot, 2) }}</td>
                                 <td class="text-center">
                                     <button type="button" class="btn btn-sm btn-warning me-1" 
-        onclick="editKriteria(
-            '{{ $k->id }}',
-            '{{ $k->kode_kriteria }}',
-            '{{ $k->nama_kriteria }}',
-            '{{ $k->jenis_kriteria }}',
-            '{{ $k->bobot }}'
-        )"
-        data-bs-toggle="modal" 
-        data-bs-target="#editKriteriaModal">
-    <i class="bi bi-pencil"></i> Edit
-</button>
+                                        onclick="editKriteria(
+                                            '{{ $k->id }}',
+                                            '{{ $k->kode_kriteria }}',
+                                            '{{ $k->nama_kriteria }}',
+                                            '{{ $k->jenis_kriteria }}',
+                                            '{{ $k->bobot }}'
+                                        )"
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#editKriteriaModal">
+                                    <i class="bi bi-pencil"></i> Edit
+                                    </button>
                                     <button class="btn btn-sm btn-danger" 
                                             onclick="hapusKriteria({{ $k->id }}, '{{ $k->kode_kriteria }}', '{{ $k->nama_kriteria }}')"
                                             data-bs-toggle="modal" 
@@ -202,10 +202,18 @@
             <input type="number" step="0.01" class="form-control" id="edit_bobot" name="bobot" required>
         </div>
     </div>
+    <form id="formEditKriteria" method="POST" action="">
+    @csrf
+    @method('PUT')  <!-- Tambahkan ini -->
+    <div class="modal-body">
+        <input type="hidden" id="edit_id" name="id">
+        <!-- ... field lainnya ... -->
+    </div>
     <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
         <button type="submit" class="btn btn-warning">Update</button>
     </div>
+</form>
 </form>
         </div>
     </div>
@@ -239,19 +247,17 @@
 <script>
 // Fungsi Edit - langsung isi modal tanpa AJAX
 function editKriteria(id, kode, nama, jenis, bobot) {
-    // Langsung isi form dengan data dari parameter
     document.getElementById('edit_id').value = id;
     document.getElementById('edit_kode').value = kode;
     document.getElementById('edit_nama').value = nama;
     document.getElementById('edit_jenis').value = jenis;
     document.getElementById('edit_bobot').value = bobot;
     
-    // Set action form
-    document.getElementById('formEditKriteria').action = '/kriteria/update/' + id;
+    // Set action ke rute yang benar (misal: /kriteria/{id})
+    document.getElementById('formEditKriteria').action = '/kriteria/' + id;
     
-    // Debug
-    console.log('ID:', id);
-    console.log('Action:', '/kriteria/update/' + id);
+    // Debug opsional
+    console.log('Action set to: /kriteria/' + id);
 }
 // Fungsi Hapus
 function hapusKriteria(id, kode, nama) {
@@ -286,4 +292,6 @@ document.addEventListener('DOMContentLoaded', function() {
         searchInput.addEventListener('keyup', filterTable);
     }
 });
+
 </script>
+

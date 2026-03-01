@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Laporan;
 use Illuminate\Support\Facades\Auth;
-
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 class UserController extends Controller
+
 {
      public function index()
     {
@@ -40,6 +42,7 @@ class UserController extends Controller
             'rusak',
             'sedang',
             'aktivitasTerbaru'
+            
         ));
     }
     // Tampilkan form
@@ -76,7 +79,7 @@ class UserController extends Controller
         // Simpan ke database
         Laporan::create($validated);
 
-        return redirect()->route('dashboard')
+        return redirect()->route('laporan.saya')
             ->with('success', 'Laporan berhasil dikirim!');
     }
 
@@ -111,59 +114,65 @@ class UserController extends Controller
 public function laporanSaya()
 {
     $user = Auth::user();
-    
-    // Ambil laporan BERDASARKAN ID USER YANG LOGIN
-    // Hanya menampilkan laporan milik user ini sendiri
+
     $laporan = Laporan::where('user_id', $user->id)
                 ->orderBy('created_at', 'desc')
                 ->paginate(10);
-    
-    // Statistik berdasarkan user yang login
+
     $totalLaporan = Laporan::where('user_id', $user->id)->count();
     $pending = Laporan::where('user_id', $user->id)->where('status', 'pending')->count();
     $diproses = Laporan::where('user_id', $user->id)->where('status', 'diproses')->count();
     $selesai = Laporan::where('user_id', $user->id)->where('status', 'selesai')->count();
     $ditolak = Laporan::where('user_id', $user->id)->where('status', 'ditolak')->count();
-    
+
+    // 🔥 TARUH DI SINI
+    $jenisKerusakan = Laporan::select('jenis_kerusakan')
+                        ->distinct()
+                        ->pluck('jenis_kerusakan');
+
     return view('KepalaDesa.laporansaya', compact(
         'laporan', 
         'totalLaporan', 
         'pending', 
         'diproses', 
         'selesai', 
-        'ditolak'
+        'ditolak',
+        'jenisKerusakan' // 🔥 jangan lupa ini
     ));
 }
 // Method untuk menampilkan detail laporan
-public function showLaporan($id)
+
+public function detail($id)
 {
     $user = Auth::user();
-    
-    // Ambil laporan berdasarkan ID DAN pastikan user_id = user yang login
+
     $laporan = Laporan::where('user_id', $user->id)
                 ->where('id', $id)
                 ->firstOrFail();
-    
-    return view('KepalaDesa.laporandetail', compact('laporan'));
+
+    return response()->json($laporan);
 }
 
 // Method untuk menampilkan form edit laporan
 public function editLaporan($id)
 {
     $user = Auth::user();
-    
-    // Pastikan laporan milik user yang login
+
     $laporan = Laporan::where('user_id', $user->id)
                 ->where('id', $id)
                 ->firstOrFail();
-    
-    // Hanya boleh edit jika status pending
+
     if ($laporan->status != 'pending') {
         return redirect()->route('laporan.saya')
             ->with('error', 'Laporan tidak dapat diedit karena sudah diproses.');
     }
-    
-    return view('KepalaDesa.laporanedit', compact('laporan'));
+
+    // 🔥 Ambil data unik dari kolom jenis_kerusakan
+    $jenisKerusakan = Laporan::select('jenis_kerusakan')
+                        ->distinct()
+                        ->pluck('jenis_kerusakan');
+
+    return view('KepalaDesa.laporanedit', compact('laporan', 'jenisKerusakan'));
 }
 
 public function updateLaporan(Request $request, $id)

@@ -206,7 +206,7 @@ window.editLaporan = function(id) {
                     <tr>
                         <td>{{ $laporan->firstItem() + $index }}</td>
                         <td>
-                            <strong>#{{ $l->id }}</strong><br>
+                            <strong>{{ $l->id }}</strong><br>
                             <small class="text-muted">{{ $l->nama_jalan }}</small>
                         </td>
                         <td>{{ $l->user->desa ?? '-' }}</td>

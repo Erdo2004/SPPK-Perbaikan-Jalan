@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\HasilPerhitunganController;
 use App\Http\Controllers\PenggunaController;
 use App\Http\Controllers\KriteriaController;
 use App\Http\Controllers\HomeController;
@@ -63,7 +64,9 @@ Route::get('/laporan-saya', [UserController::class, 'laporanSaya'])->name('lapor
 Route::get('/laporan/{id}/edit', [UserController::class, 'editLaporan'])->name('laporan.edit');
 Route::put('/laporan/{id}', [UserController::class, 'updateLaporan'])->name('laporan.update');
 Route::get('/laporan/{id}', [UserController::class, 'show'])->name('laporan.show'); // Untuk detail
+Route::get('/laporan/detail/{id}', [LaporanController::class, 'detail'])->name('laporan.detail');
 Route::delete('/laporan/{id}', [UserController::class, 'destroy'])->name('lapor.destroy'); // Untuk hapus
+Route::put('/laporan/{id}', [UserController::class, 'updateLaporan'])->name('laporan.update');
 //Halaman buatn Laporan
 
 // Route untuk Kepala Desa
@@ -85,6 +88,7 @@ Route::prefix('kepala-desa')->name('KepalaDesa.')->middleware(['auth'])->group(f
     Route::post('/laporan/update/{id}', [UserController::class, 'updateLaporan'])->name('laporan.update');
     Route::delete('/laporan/hapus/{id}', [UserController::class, 'hapusLaporan'])->name('laporan.hapus');
     Route::get('/laporan/download/{id}', [UserController::class, 'downloadBukti'])->name('laporan.download');
+
 });
 
 // Redirect root ke login atau dashboard
@@ -106,6 +110,7 @@ Route::get('/kriteria/{id}/edit', [KriteriaController::class, 'edit'])->name('ad
 Route::post('/kriteria/update/{id}', [KriteriaController::class, 'update'])->name('kriteria.update');
 Route::post('/kriteria/delete/{id}', [KriteriaController::class, 'destroy'])->name('admin.kriteria.delete');
 Route::post('/kriteria/update/{id}', [KriteriaController::class, 'update'])->name('kriteria.update');
+Route::put('/kriteria/{id}', [KriteriaController::class, 'update'])->name('kriteria.update');
 
 
     Route::get('/kelolaLaporan', [KelolaLaporanController::class, 'kelolaLaporan'])->name('admin.kelolaLaporan');
@@ -155,7 +160,17 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/prioritas-jalan', [PrioritasController::class, 'prioritasJalan'])->name('admin.prioritasJalan');
     Route::get('/vikor/hitung', [PrioritasController::class, 'hitung'])->name('vikor.hitung');
     Route::get('/vikor/hasil', [PrioritasController::class, 'hasil'])->name('vikor.hasil');
+
+    //Hasil Perhitungan SPK
+    Route::get('/hasilPerhitungan', [HasilPerhitunganController::class, 'hasilPerhitungan'])->name('admin.HasilPerhitungan');
+
+    //rOUTE PENGGUNA ONLINE
+     Route::middleware(['auth', 'user.activity'])
+    ->get('/admin/dashboard', [AdminController::class, 'dashboard'])
+    ->name('admin.dashboard');
+
 });
+
 
 
 

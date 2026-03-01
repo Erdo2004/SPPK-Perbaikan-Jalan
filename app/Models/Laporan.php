@@ -5,6 +5,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class Laporan extends Model
 {
@@ -27,6 +28,9 @@ class Laporan extends Model
         'tanggal_laporan',
         'tanggal_proses',
         'tanggal_selesai'
+        
+        
+
     ];
 
     protected $casts = [
@@ -96,4 +100,8 @@ class Laporan extends Model
     {
         return $query->whereBetween('tanggal_laporan', [$startDate, $endDate]);
     }
+ 
+
+    // kolom lain
+
 }

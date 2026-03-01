@@ -9,7 +9,7 @@
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     
     <style>
         :root {
@@ -22,18 +22,208 @@
             --gray-200: #e2e8f0;
             --gray-600: #475569;
             --gray-800: #1e293b;
+            --pupr-navy: #0e1c4f;
+            --gradient-primary: linear-gradient(135deg, #005BBB 0%, #0a2472 100%);
         }
         
         body {
-            font-family: 'Inter', sans-serif;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             background: linear-gradient(135deg, var(--pupr-light-blue) 0%, #ffffff 100%);
             min-height: 100vh;
-            padding: 2rem 0;
+            padding-top: 90px; /* untuk navbar fixed */
         }
 
+        /* Navbar Modern (salin dari layout 1) */
+        .navbar-modern {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
+            padding: 15px 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1030;
+            border-bottom: 1px solid rgba(0, 91, 187, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .navbar-modern.scrolled {
+            padding: 10px 0;
+            background: rgba(255, 255, 255, 0.98);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            background: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(0, 91, 187, 0.15);
+            border: 2px solid var(--pupr-yellow);
+        }
+
+        .brand-logo img {
+            height: 40px;
+            width: auto;
+        }
+
+        .brand-text {
+            font-weight: 800;
+            font-size: 1.3rem;
+            color: var(--pupr-navy);
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+        }
+
+        .brand-text small {
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: #64748b;
+            display: block;
+            letter-spacing: 0.5px;
+        }
+
+        .navbar-nav {
+            gap: 5px;
+        }
+
+        .nav-item .nav-link {
+            color: #334155;
+            font-weight: 600;
+            padding: 10px 18px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+        }
+
+        .nav-item .nav-link i {
+            margin-right: 8px;
+            font-size: 1.1rem;
+            color: var(--pupr-blue);
+            transition: all 0.3s ease;
+        }
+
+        .nav-item .nav-link:hover {
+            background: var(--pupr-light-blue);
+            color: var(--pupr-blue);
+            transform: translateY(-2px);
+        }
+
+        .nav-item .nav-link:hover i {
+            transform: scale(1.1);
+        }
+
+        .nav-item .nav-link.active {
+            background: var(--gradient-primary);
+            color: white;
+            box-shadow: 0 10px 30px rgba(0, 91, 187, 0.15);
+        }
+
+        .nav-item .nav-link.active i {
+            color: white;
+        }
+
+        /* User Profile Button */
+        .user-profile-btn {
+            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+            border: 1px solid rgba(0, 91, 187, 0.1);
+            border-radius: 100px;
+            padding: 8px 20px 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+        }
+
+        .user-profile-btn:hover {
+            background: white;
+            border-color: var(--pupr-blue);
+            box-shadow: 0 10px 25px rgba(0, 91, 187, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .user-avatar-mini {
+            width: 32px;
+            height: 32px;
+            background: var(--gradient-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 10px rgba(0, 91, 187, 0.3);
+        }
+
+        .user-name {
+            font-weight: 700;
+            color: #1e293b;
+            font-size: 0.95rem;
+        }
+
+        .user-name i {
+            color: var(--pupr-blue);
+            font-size: 0.8rem;
+            margin-left: 5px;
+            opacity: 0.7;
+        }
+
+        .profile-dropdown {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            padding: 10px;
+            min-width: 200px;
+            margin-top: 15px !important;
+            border: 1px solid rgba(59, 113, 171, 0.1);
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+        }
+
+        .profile-dropdown .dropdown-item {
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-weight: 600;
+            color: #dc3545;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .profile-dropdown .dropdown-item i {
+            font-size: 1.2rem;
+            color: #dc3545;
+        }
+
+        .profile-dropdown .dropdown-item:hover {
+            background: linear-gradient(135deg, #fee, #ffe5e5);
+            color: #b91c1c;
+            transform: translateX(5px);
+        }
+
+        .profile-dropdown .dropdown-item:hover i {
+            transform: scale(1.1);
+        }
+
+        /* Konten form */
         .form-container {
             max-width: 800px;
-            margin: 0 auto;
+            margin: 2rem auto;
         }
 
         .form-card {
@@ -116,10 +306,6 @@
             gap: 0.75rem;
         }
 
-        .section-title i {
-            font-size: 1.1rem;
-        }
-
         .form-label {
             font-weight: 600;
             color: var(--gray-800);
@@ -145,20 +331,6 @@
         .form-control:focus, .form-select:focus {
             border-color: var(--pupr-blue);
             box-shadow: 0 0 0 0.2rem rgba(0, 91, 187, 0.1);
-            background: white;
-        }
-
-        .form-control:hover, .form-select:hover {
-            border-color: var(--gray-300);
-        }
-
-        .input-group {
-            border-radius: 12px;
-            overflow: hidden;
-        }
-
-        .input-group .form-control {
-            border-radius: 12px 0 0 12px;
         }
 
         .input-group-text {
@@ -167,15 +339,8 @@
             border-left: none;
             color: var(--pupr-blue);
             font-weight: 600;
-            border-radius: 0 12px 12px 0;
         }
 
-        textarea.form-control {
-            resize: vertical;
-            min-height: 120px;
-        }
-
-        /* Button Styling */
         .btn-primary {
             background: linear-gradient(135deg, var(--pupr-blue) 0%, var(--pupr-dark-blue) 100%);
             border: none;
@@ -198,7 +363,6 @@
             padding: 0.875rem 2rem;
             border-radius: 12px;
             font-weight: 600;
-            font-size: 1rem;
             transition: all 0.3s ease;
         }
 
@@ -208,68 +372,6 @@
             transform: translateY(-2px);
         }
 
-        /* Status Badges */
-        .status-badge {
-            padding: 0.5rem 1rem;
-            border-radius: 8px;
-            font-weight: 600;
-            font-size: 0.85rem;
-        }
-
-        .status-sedang {
-            background: #fff3cd;
-            color: #856404;
-            border: 1px solid #ffeaa7;
-        }
-
-        .status-rusak {
-            background: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
-        }
-
-        .status-rusak-parah {
-            background: #dc3545;
-            color: white;
-            border: 1px solid #dc3545;
-        }
-
-        /* Responsive */
-        @media (max-width: 768px) {
-            body {
-                padding: 1rem;
-            }
-
-            .form-body {
-                padding: 1.5rem;
-            }
-
-            .form-header {
-                padding: 1.5rem;
-            }
-
-            .form-title {
-                font-size: 1.5rem;
-            }
-        }
-
-        /* Animation */
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .form-section {
-            animation: fadeIn 0.5s ease-out;
-        }
-
-        /* Info Cards */
         .info-card {
             background: var(--pupr-light-blue);
             border: 1px solid var(--pupr-blue);
@@ -289,9 +391,101 @@
             font-size: 0.9rem;
             color: var(--gray-600);
         }
+
+        @media (max-width: 768px) {
+            body {
+                padding-top: 80px;
+            }
+            .form-body {
+                padding: 1.5rem;
+            }
+            .form-header {
+                padding: 1.5rem;
+            }
+            .form-title {
+                font-size: 1.5rem;
+            }
+        }
     </style>
 </head>
 <body>
+    <!-- Navbar Modern (sama dengan layout lain) -->
+    <nav class="navbar-modern navbar navbar-expand-lg" id="mainNav">
+        <div class="container">
+            <a class="navbar-brand" href="{{ route('dashboard') }}">
+                <div class="brand-logo">
+                    <img src="{{ asset('/image/logo-pupr.png') }}" alt="Logo PUPR">
+                </div>
+                <div class="brand-text">
+                    SPK PUPR
+                    <small>Kabupaten Manggarai</small>
+                </div>
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" 
+                    style="border: none; box-shadow: none;">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarMain">
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ route('dashboard') }}">
+                            <i class="bi bi-house-door"></i> Beranda
+                        </a>
+                    </li>
+                    
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{{ route('lapor.create') }}">
+                            <i class="bi bi-pencil-square"></i> Buat Laporan
+                        </a>
+                    </li>
+                    @auth
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ route('laporan.saya') }}">
+                            <i class="bi bi-file-text"></i> Laporanku
+                        </a>
+                    </li>
+                    @endauth
+                </ul>
+                
+                @auth
+                <div class="dropdown">
+                    <div class="user-profile-btn" data-bs-toggle="dropdown" aria-expanded="false">
+                        <div class="user-avatar-mini">
+                            {{ substr(Auth::user()->name, 0, 1) }}
+                        </div>
+                        <span class="user-name">
+                            {{ Auth::user()->name }} <i class="bi bi-chevron-down"></i>
+                        </span>
+                    </div>
+                    <ul class="dropdown-menu dropdown-menu-end profile-dropdown">
+                        <li>
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit" class="dropdown-item">
+                                    <i class="bi bi-box-arrow-right"></i>
+                                    <span>Logout</span>
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+                @else
+                <div class="d-flex gap-2">
+                    <a href="{{ route('login') }}" class="btn btn-outline-primary rounded-pill px-4 py-2 fw-semibold">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Login
+                    </a>
+                    <a href="{{ route('home') }}" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold" 
+                       style="background: var(--gradient-primary); border: none;">
+                        <i class="bi bi-house-door me-2"></i>Beranda
+                    </a>
+                </div>
+                @endauth
+            </div>
+        </div>
+    </nav>
+
     <div class="container form-container">
         <div class="form-card">
             <!-- Header -->
@@ -309,22 +503,22 @@
                    </div>
                 </div>
             </div>
-@if ($errors->any())
-    <div class="alert alert-danger">
-        <strong>Terjadi kesalahan:</strong>
-        <ul class="mb-0">
-            @foreach ($errors->all() as $error)
-                <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-    </div>
-@endif
+            @if ($errors->any())
+                <div class="alert alert-danger">
+                    <strong>Terjadi kesalahan:</strong>
+                    <ul class="mb-0">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
             <!-- Form Body -->
             <div class="form-body">
                 <form action="{{ route('KepalaDesa.laporan.store') }}" method="POST" enctype="multipart/form-data">
                     @csrf
 
-                   <!-- Info User -->
+                    <!-- Info User -->
                     <div class="info-card">
                         <h6><i class="bi bi-info-circle me-2"></i>Informasi Pelapor</h6>
                         <p class="mb-1"><strong>Nama:</strong> {{ Auth::user()->name ?? Auth::user()->nama ?? 'Tidak tersedia' }}</p>
@@ -476,23 +670,38 @@
 
                     <!-- Action Buttons -->
                     <div class="d-flex justify-content-between align-items-center pt-3">
-                        <a href="{{ route('dashboard') }}" class="btn btn-outline-secondary px-4">
-                            <i class="bi bi-arrow-left me-2"></i>Kembali
+                       <!-- Tombol Batal -->
+                        <a href="{{ route('lapor.create') }}" 
+                        class="btn btn-outline-danger px-4 rounded-pill shadow-sm">
+                            <i class="bi bi-x-circle me-2"></i>
+                            Batal
                         </a>
-                        <button type="submit" class="btn btn-primary px-4">
-                            <i class="bi bi-send-check me-2"></i>Kirim Laporan
+
+                        <!-- Tombol Submit -->
+                        <button type="submit" class="btn btn-primary px-4 rounded-pill shadow-sm">
+                            <i class="bi bi-check-circle me-2"></i>
+                            Kirim Laporan
                         </button>
                     </div>
                 </form>
             </div>
         </div>
     </div>
- 
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
+        // Navbar scroll effect
+        window.addEventListener('scroll', function() {
+            const nav = document.getElementById('mainNav');
+            if (window.scrollY > 50) {
+                nav.classList.add('scrolled');
+            } else {
+                nav.classList.remove('scrolled');
+            }
+        });
+
         // Update status badge based on damage level
         function updateStatusBadge() {
             const select = document.getElementById('jenis_kerusakan');
@@ -552,16 +761,6 @@
         document.getElementById('lhr').addEventListener('input', updatePreview);
         document.getElementById('jenis_kerusakan').addEventListener('change', updatePreview);
         document.getElementById('jenis_perkerasan').addEventListener('change', updatePreview);
-
-        // Form validation
-        document.getElementById('laporanForm').addEventListener('submit', function(e) {
-            const deskripsi = document.getElementById('deskripsi');
-            if (deskripsi.value.length < 30) {
-                e.preventDefault();
-                alert('Deskripsi kerusakan harus minimal 30 karakter');
-                deskripsi.focus();
-            }
-        });
 
         // Real-time character count for description
         document.getElementById('deskripsi').addEventListener('input', function() {

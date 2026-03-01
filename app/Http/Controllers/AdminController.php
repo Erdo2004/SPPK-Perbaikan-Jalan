@@ -7,17 +7,70 @@ use Carbon\Carbon;
 use App\Models\Kriteria; 
 use App\Models\RuasJalan;
 use Illuminate\Support\Facades\DB;
+
 class AdminController extends Controller
 
 
 {
-    
     public function dashboard()
-    {
-        // arahkan ke view resources/views/admin/dashboard.blade.php
-        return view('admin.dashboard');
+{
+    // Total laporan dari tabel 'laporans'
+    $totalLaporan = DB::table('laporans')->count();
+
+    // Menghitung jumlah pengguna online (aktif dalam 5 menit terakhir)
+    $onlineUsers = DB::table('users')->where('last_activity', '>=', now()->subMinutes(5))->count();
+
+    // Laporan bulan ini (asumsi kolom created_at, jika pakai tanggal_laporan sesuaikan)
+    $laporanBulanIni = DB::table('laporans')
+                        ->whereMonth('created_at', now()->month)
+                        ->whereYear('created_at', now()->year)
+                        ->count();
+
+    // Total user terdaftar
+    $totalUser = DB::table('users')->count();
+
+    // Total desa aktif (berdasarkan kepala desa aktif)
+    $totalDesaAktif = DB::table('users')
+                        ->where('role', 'kepala_desa')
+                        ->where('status', 'aktif')
+                        ->distinct('desa')
+                        ->count('desa');
+
+    // Total semua desa (opsional: jika ada tabel desa master, gunakan itu. Jika tidak, gunakan distinct desa dari users)
+    $totalDesa = DB::table('users')->distinct('desa')->count('desa'); // atau DB::table('desas')->count();
+
+    // Hitung jumlah laporan per status
+    $statusCountRaw = DB::table('laporans')
+                        ->select('status', DB::raw('count(*) as total'))
+                        ->groupBy('status')
+                        ->get();
+
+    $statusCount = [];
+    foreach ($statusCountRaw as $item) {
+        $statusCount[$item->status] = $item->total;
     }
-    
+
+    // Default status
+    $defaultStatus = ['pending' => 0, 'diproses' => 0, 'selesai' => 0, 'ditolak' => 0];
+    $statusCount = array_merge($defaultStatus, $statusCount);
+
+    // Jumlah kepala desa aktif
+    $totalKadesAktif = DB::table('users')
+                         ->where('role', 'kepala_desa')
+                         ->where('status', 'aktif')
+                         ->count();
+
+    return view('admin.dashboard', compact(
+        'totalLaporan',
+        'onlineUsers',
+        'laporanBulanIni',
+        'totalUser',
+        'totalDesaAktif',
+        'totalDesa',
+        'statusCount',
+        'totalKadesAktif'
+    ));
+}
     public function kelolaLaporan()
 {
     $laporan = DB::table('laporans')
@@ -32,46 +85,10 @@ class AdminController extends Controller
     return view('admin.kelolaLaporan', compact('laporan'));
 }
    
-    public function index()
-    {
-        // Atur timezone ke Indonesia
-        Carbon::setLocale('id');
-        date_default_timezone_set('Asia/Jakarta');
-
-        $tanggalSekarang = Carbon::now()->translatedFormat('l, d F Y');
-
-        $laporan = [
-            [
-                'nama' => 'Jl. Raya Sukamaju',
-                'desa' => 'Desa Sukamaju',
-                'kerusakan' => 'Berlubang',
-                'status' => 'Menunggu Review',
-                'prioritas' => 'Tinggi',
-                'tanggal' => '20/1/2024',
-                'pelapor' => 'Kepala Desa Sukamaju',
-            ],
-            [
-                'nama' => 'Jl. Makmur Sentral',
-                'desa' => 'Desa Makmur',
-                'kerusakan' => 'Retak',
-                'status' => 'Disetujui',
-                'prioritas' => 'Sedang',
-                'tanggal' => '19/1/2024',
-                'pelapor' => 'Kepala Desa Makmur',
-            ],
-            [
-                'nama' => 'Jl. Sejahtera Utama',
-                'desa' => 'Desa Sejahtera',
-                'kerusakan' => 'Bergelombang',
-                'status' => 'Dalam Proses',
-                'prioritas' => 'Rendah',
-                'tanggal' => '18/1/2024',
-                'pelapor' => 'Kepala Desa Sejahtera',
-            ],
-        ];
-
-        return view('admin.dashboard', compact('laporan', 'tanggalSekarang'));
-    }
+//   public function hasilPerhitungan()
+//     {
+//         return view('admin.hasilPerhitungan');
+//     }
 
    
     /**
@@ -461,4 +478,9 @@ public function edit($id){
     $data_jalan = RuasJalan::findOrFail($id);
     return response()->json($data_jalan);
 }
+
+
+
+
+
 }

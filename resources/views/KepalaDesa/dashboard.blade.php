@@ -6,8 +6,6 @@
     <title>Informasi Sistem Pelaporan - SPK PUPR</title>
      <!-- Bootstrap 5 -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap CSS 5.3.3 -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <!-- Google Fonts -->
@@ -987,10 +985,10 @@
     </style>
 </head>
 <body>
-    <!-- Navbar Modern & Elegan -->
+    <!-- Navbar Modern & Elegan (sama persis dengan halaman Buat Laporan dan Laporan Saya) -->
     <nav class="navbar-modern navbar navbar-expand-lg" id="mainNav">
         <div class="container">
-            <a class="navbar-brand" href="#home">
+            <a class="navbar-brand" href="{{ route('dashboard') }}">
                 <div class="brand-logo">
                     <img src="{{ asset('/image/logo-pupr.png') }}" alt="Logo PUPR">
                 </div>
@@ -1008,34 +1006,24 @@
             <div class="collapse navbar-collapse" id="navbarMain">
                 <ul class="navbar-nav mx-auto">
                     <li class="nav-item">
-                        <a class="nav-link" href="#home">
+                        <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}">
                             <i class="bi bi-house-door"></i> Beranda
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="#alur">
-                            <i class="bi bi-diagram-3"></i> Alur Proses
-                        </a>
-                    </li>
-                   
-                    <li class="nav-item">
-                        <a class="nav-link" href="#aktivitas">
-                            <i class="bi bi-activity"></i> Aktivitas
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#kontak">
-                            <i class="bi bi-envelope"></i> Kontak
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ route('lapor.create') }}">
+                        <a class="nav-link {{ request()->routeIs('lapor.create') ? 'active' : '' }}" href="{{ route('lapor.create') }}">
                             <i class="bi bi-pencil-square"></i> Buat Laporan
                         </a>
                     </li>
+                    @auth
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('laporan.saya') ? 'active' : '' }}" href="{{ route('laporan.saya') }}">
+                            <i class="bi bi-file-earmark-text"></i> Laporan Saya
+                        </a>
+                    </li>
+                    @endauth
                 </ul>
-                <!-- Navbar Menu - Tambahkan setelah menu Buat Laporan -->
-        
+                
                 <!-- User Profile - Hanya Nama & Logout -->
                 @auth
                 <div class="dropdown">
@@ -1179,12 +1167,12 @@
     </section>
 
     <!-- Recent Activity -->
-    <section class="content-section" id="aktivitas">
+    {{-- <section class="content-section" id="aktivitas">
         <div class="container">
             <h2 class="section-title" data-aos="fade-up"><span>Aktivitas</span> Terbaru</h2>
             
-            <div class="activity-timeline">
-                @forelse($aktivitasTerbaru ?? [] as $aktivitas)
+            <div class="activity-timeline"> --}}
+                {{-- @forelse($aktivitasTerbaru ?? [] as $aktivitas)
                 <div class="activity-item" data-aos="fade-up" data-aos-delay="{{ $loop->index * 50 }}">
                     <div class="activity-date">{{ \Carbon\Carbon::parse($aktivitas->created_at)->format('d M Y - H:i') }}</div>
                     <div class="activity-content">
@@ -1201,30 +1189,29 @@
                     <i class="bi bi-info-circle fs-3 d-block mb-2"></i>
                     Belum ada aktivitas terbaru
                 </div>
-                @endforelse
+                @endforelse --}}
+            {{-- </div>
+        </div>
+    </section> --}}
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <h2 class="cta-title">
+                        Siap <span>Melaporkan?</span>
+                    </h2>
+                    <p class="cta-description">
+                        Bantu kami mewujudkan infrastruktur yang lebih baik dengan melaporkan kerusakan jalan di sekitar Anda.
+                    </p>
+                    <a href="{{ route('lapor.create') }}" class="cta-button">
+                        Laporkan Sekarang
+                    </a>
+                </div>
             </div>
         </div>
     </section>
-
-    <!-- CTA Section -->
-    <!-- CTA Section -->
-<section class="cta-section">
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-lg-8">
-                <h2 class="cta-title">
-                    Siap <span>Melaporkan?</span>
-                </h2>
-                <p class="cta-description">
-                    Bantu kami mewujudkan infrastruktur yang lebih baik dengan melaporkan kerusakan jalan di sekitar Anda.
-                </p>
-                <a href="{{ route('lapor.create') }}" class="cta-button">
-                    Laporkan Sekarang
-                </a>
-            </div>
-        </div>
-    </div>
-</section>
 
     <!-- Footer -->
     <footer id="kontak">
@@ -1318,7 +1305,7 @@
             }
         });
 
-        // Smooth scroll untuk anchor links
+        // Smooth scroll untuk anchor links (internal footer links)
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
             anchor.addEventListener('click', function (e) {
                 e.preventDefault();
@@ -1338,7 +1325,7 @@
             });
         });
 
-        // Active nav link based on scroll position
+        // Active nav link based on scroll position (untuk anchor links di halaman ini)
         window.addEventListener('scroll', function() {
             const sections = document.querySelectorAll('section[id], header[id], footer[id]');
             const navLinks = document.querySelectorAll('.navbar-nav .nav-link');
@@ -1357,6 +1344,7 @@
             
             navLinks.forEach(link => {
                 link.classList.remove('active');
+                // Hanya untuk link yang mengarah ke anchor
                 if (link.getAttribute('href') === '#' + current) {
                     link.classList.add('active');
                 }
