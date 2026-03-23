@@ -19,7 +19,7 @@
     
     <style>
         :root {
-            --pupr-blue: #005BBB;
+            --pupr-blue: #65626a;
             --pupr-yellow: #FFD500;
             --pupr-dark-blue: #0a2472;
             --pupr-navy: #0e1c4f;
@@ -37,9 +37,10 @@
         }
         
         body {
+            
             font-family: 'Plus Jakarta Sans', sans-serif;
             line-height: 1.7;
-            background: #f8f8fa;
+            background: #e3fafb;
             padding-top: 90px;
             color: #1e293b;
         }
@@ -62,7 +63,7 @@
 
         .navbar-modern.scrolled {
             padding: 10px 0;
-            background: rgba(255, 255, 255, 0.98);
+            background: rgba(211, 210, 233, 0.98);
             box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
         }
 
@@ -237,8 +238,19 @@
 
         /* Style untuk halaman laporan */
         .page-header {
-            background: linear-gradient(135deg, var(--pupr-blue) 0%, var(--pupr-navy) 100%);
-            color: white;
+            
+            background: linear-gradient(135deg, rgba(0, 40, 80, 0.9) 0%, rgba(0, 70, 140, 0.85) 70%), 
+                url('https://images.unsplash.com/photo-1541888946425-d81bb19240f5?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: rgb(255, 255, 255);
+            padding: 120px 0 100px;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 4px solid #FFD700;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+
             padding: 60px 0 40px;
             margin-bottom: 40px;
             border-radius: 0 0 30px 30px;
@@ -562,9 +574,9 @@
 
             <div class="modal-header text-white"
                  style="background: var(--gradient-primary);">
-                <h5 class="modal-title fw-bold">
-                    <i class="bi bi-file-text me-2"></i>Detail Laporan
-                </h5>
+                    <h5 class="modal-title fw-bold">
+                        <i class="bi bi-file-text me-2"></i>Detail Laporan
+                    </h5>
                 <button type="button"
                         class="btn-close btn-close-white"
                         data-bs-dismiss="modal"></button>
@@ -642,15 +654,6 @@ document.querySelectorAll('.btn-detail').forEach(button => {
 });
 </script>
 
-            <!-- Header -->
-            <div class="modal-header text-white"
-                 style="background: var(--gradient-primary); border-radius: 16px 16px 0 0;">
-                <h5 class="modal-title fw-bold">
-                    <i class="bi bi-file-text me-2"></i>Detail Laporan
-                </h5>
-                <button type="button" class="btn-close btn-close-white"
-                        data-bs-dismiss="modal"></button>
-            </div>
      <!-- Modal Edit -->
 <div class="modal fade" id="editModal" tabindex="-1">
     <div class="modal-dialog modal-lg modal-dialog-centered">

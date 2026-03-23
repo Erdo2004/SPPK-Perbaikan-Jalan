@@ -84,32 +84,39 @@ class UserController extends Controller
     }
 
     // DASHBOARD - TAMBAHKAN METHOD INI
-    public function dashboard()
-    {
-        $user = Auth::user();
-        
-        // Ambil laporan milik user yang login
-        $laporan = Laporan::where('user_id', $user->id)
-                    ->orderBy('created_at', 'desc')
-                    ->get();
-        
-        // Statistik untuk user
-        $totalLaporan = $laporan->count();
-        $pending = $laporan->where('status', 'pending')->count();
-        $diproses = $laporan->where('status', 'diproses')->count();
-        $selesai = $laporan->where('status', 'selesai')->count();
-        $ditolak = $laporan->where('status', 'ditolak')->count();
-        
-        return view('KepalaDesa.dashboard', compact(
-            'user', 
-            'laporan', 
-            'totalLaporan', 
-            'pending', 
-            'diproses', 
-            'selesai', 
-            'ditolak'
-        ));
-    }
+  public function dashboard()
+{
+    $user = Auth::user();
+    
+    // Ambil semua laporan milik user untuk statistik
+    $laporan = Laporan::where('user_id', $user->id)
+                ->orderBy('created_at', 'desc')
+                ->get();
+    
+    // Statistik
+    $totalLaporan = $laporan->count();
+    $pending = $laporan->where('status', 'pending')->count();
+    $diproses = $laporan->where('status', 'diproses')->count();
+    $selesai = $laporan->where('status', 'selesai')->count();
+    $ditolak = $laporan->where('status', 'ditolak')->count();
+    
+    // Aktivitas terbaru (5 laporan terakhir berdasarkan tanggal_laporan)
+    $aktivitasTerbaru = Laporan::where('user_id', $user->id)
+                        ->orderBy('tanggal_laporan', 'desc')
+                        ->limit(5)
+                        ->get();
+    
+    return view('KepalaDesa.dashboard', compact(
+        'user',
+        'laporan',
+        'totalLaporan',
+        'pending',
+        'diproses',
+        'selesai',
+        'ditolak',
+        'aktivitasTerbaru'
+    ));
+}
     
 public function laporanSaya()
 {

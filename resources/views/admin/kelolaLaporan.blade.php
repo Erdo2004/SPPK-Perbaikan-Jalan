@@ -4,9 +4,6 @@
 @section('page-title', 'Kelola Laporan')
 
 @section('content')
-
- 
-</script>
 <!-- ALERT -->
 @if(session('success'))
     <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -44,7 +41,6 @@
         $total = $laporan->total();
         $pending = App\Models\Laporan::where('status', 'pending')->count();
         $proses = App\Models\Laporan::where('status', 'diproses')->count();
-        $selesai = App\Models\Laporan::where('status', 'ditolak')->count();
         $selesai = App\Models\Laporan::where('status', 'selesai')->count();
     @endphp
     <div class="col-md-3">
@@ -86,7 +82,6 @@
             </div>
         </div>
     </div>
-    
     <div class="col-md-3">
         <div class="card border-0 shadow-sm">
             <div class="card-body d-flex align-items-center">
@@ -130,54 +125,6 @@
     </div>
 </div>
 
-<div class="modal fade" id="modalEditBaru" tabindex="-1">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header bg-warning">
-                <h5 class="modal-title">Edit Laporan</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-                <form id="formEditBaru">
-                    <input type="hidden" id="editIdBaru">
-                    
-                    <div class="mb-3">
-                        <label>Nama Jalan</label>
-                        <input type="text" class="form-control" id="editJalanBaru">
-                    </div>
-                    
-                    <div class="mb-3">
-                        <label>Status</label>
-                        <select class="form-select" id="editStatusBaru">
-                            <option value="pending">Pending</option>
-                            <option value="proses">Proses</option>
-                            <option value="selesai">Selesai</option>
-                        </select>
-                    </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                <button type="button" class="btn btn-warning" onclick="updateLaporanBaru()">Update</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-
-<script>
-// Fungsi edit sederhana
-window.editLaporan = function(id) {
-    alert('Edit dipanggil untuk ID: ' + id);
-    
-    // Tampilkan ID di modal
-    document.getElementById('editIdDisplay').textContent = id;
-    
-    // Tampilkan modal
-    const modal = new bootstrap.Modal(document.getElementById('editModal'));
-    modal.show();
-};
-</script>
 <!-- TABEL LAPORAN -->
 <div class="card shadow-sm">
     <div class="card-header bg-light fw-bold d-flex justify-content-between align-items-center">
@@ -218,7 +165,7 @@ window.editLaporan = function(id) {
                             </div>
                         </td>
                         <td>
-                            <span class="badge bg-info">{{ ucfirst(str_replace('_', ' ', $l->jenis_kerusakan)) }}</span>
+                            <span class="badge bg-info-subtle text-info-emphasis rounded-pill">{{ ucfirst(str_replace('_', ' ', $l->jenis_kerusakan)) }}</span>
                             <br>
                             <small>{{ $l->jenis_perkerasan }}</small>
                         </td>
@@ -228,42 +175,40 @@ window.editLaporan = function(id) {
                             @php
                                 $statusValue = $l->status ?? 'pending';
                                 $statusClass = match($statusValue) {
-                                    'pending' => 'bg-warning',
-                                    'proses' => 'bg-info',
-                                    'selesai' => 'bg-success',
-                                    default => 'bg-secondary'
+                                    'pending' => 'bg-warning-subtle text-warning-emphasis',
+                                    'diproses' => 'bg-info-subtle text-info-emphasis',
+                                    'selesai' => 'bg-success-subtle text-success-emphasis',
+                                    default => 'bg-secondary-subtle text-secondary-emphasis'
                                 };
                                 $statusText = match($statusValue) {
                                     'pending' => 'Pending',
-                                    'proses' => 'Proses',
+                                    'diproses' => 'Diproses',
                                     'selesai' => 'Selesai',
                                     default => ucfirst($statusValue)
                                 };
                             @endphp
-                            <span class="badge {{ $statusClass }} px-3 py-2">{{ $statusText }}</span>
+                            <span class="badge {{ $statusClass }} px-3 py-2 rounded-pill">{{ $statusText }}</span>
                         </td>
                         <td>{{ \Carbon\Carbon::parse($l->tanggal_laporan)->format('d/m/Y') }}</td>
                         <td>
-    <div class="d-flex gap-1">
-        <!-- EDIT -->
-        <button type="button" class="btn btn-sm btn-outline-warning" 
-                onclick="editLaporan({{ $l->id }})">
-            <i class="bi bi-pencil"></i>
-        </button>
-
-        <!-- DETAIL -->
-        <button type="button" class="btn btn-sm btn-outline-info" 
-                onclick="detailLaporan({{ $l->id }})">
-            <i class="bi bi-eye"></i>
-        </button>
-
-        <!-- HAPUS -->
-        <button type="button" class="btn btn-sm btn-outline-danger" 
-                onclick="hapusLaporan({{ $l->id }}, '{{ $l->nama_jalan }}')">
-            <i class="bi bi-trash"></i>
-        </button>
-    </div>
-</td>
+                            <div class="d-flex gap-1">
+                                <!-- EDIT -->
+                                <button type="button" class="btn btn-sm btn-outline-warning" 
+                                        onclick="editLaporan({{ $l->id }})">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <!-- DETAIL -->
+                                <button type="button" class="btn btn-sm btn-outline-info" 
+                                        onclick="detailLaporan({{ $l->id }})">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                <!-- HAPUS -->
+                                <button type="button" class="btn btn-sm btn-outline-danger" 
+                                        onclick="hapusLaporan({{ $l->id }}, '{{ $l->nama_jalan }}')">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </td>
                     </tr>
                     @empty
                     <tr>
@@ -284,102 +229,6 @@ window.editLaporan = function(id) {
                 dari {{ $laporan->total() }} laporan
             </small>
             {{ $laporan->links() }}
-        </div>
-    </div>
-</div>
-
-<!-- MODAL DETAIL LAPORAN -->
-<div class="modal fade" id="detailLaporanModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-    
-        <div class="modal-content">
-            <div class="modal-header bg-info text-white">
-                <h5 class="modal-title"><i class="bi bi-info-circle me-2"></i>Detail Laporan</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <label class="fw-bold text-muted small">ID LAPORAN</label>
-                        <p id="detailId" class="mb-0 fs-5">-</p>
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        <label class="fw-bold text-muted small">TANGGAL LAPORAN</label>
-                        <p id="detailTanggal" class="mb-0 fs-5">-</p>
-                    </div>
-                </div>
-                
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <label class="fw-bold text-muted small">NAMA JALAN</label>
-                        <p id="detailJalan" class="mb-0 fs-5">-</p>
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        <label class="fw-bold text-muted small">DESA</label>
-                        <p id="detailDesa" class="mb-0 fs-5">-</p>
-                    </div>
-                </div>
-                
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <label class="fw-bold text-muted small">PELAPOR</label>
-                        <p id="detailPelapor" class="mb-0 fs-5">-</p>
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        <label class="fw-bold text-muted small">EMAIL</label>
-                        <p id="detailEmail" class="mb-0 fs-5">-</p>
-                    </div>
-                </div>
-                
-                <div class="row">
-                    <div class="col-md-4 mb-3">
-                        <label class="fw-bold text-muted small">JENIS KERUSAKAN</label>
-                        <p id="detailJenisKerusakan" class="mb-0 fs-5">-</p>
-                    </div>
-                    <div class="col-md-4 mb-3">
-                        <label class="fw-bold text-muted small">JENIS PERKERASAN</label>
-                        <p id="detailJenisPerkerasan" class="mb-0 fs-5">-</p>
-                    </div>
-                    <div class="col-md-4 mb-3">
-                        <label class="fw-bold text-muted small">STATUS</label>
-                        <p id="detailStatus" class="mb-0 fs-5">-</p>
-                    </div>
-                </div>
-                
-                <div class="row">
-                    <div class="col-md-4 mb-3">
-                        <label class="fw-bold text-muted small">PANJANG</label>
-                        <p id="detailPanjang" class="mb-0 fs-5">-</p>
-                    </div>
-                    <div class="col-md-4 mb-3">
-                        <label class="fw-bold text-muted small">LHR</label>
-                        <p id="detailLHR" class="mb-0 fs-5">-</p>
-                    </div>
-                    <div class="col-md-4 mb-3">
-                        <label class="fw-bold text-muted small">KOORDINAT</label>
-                        <p id="detailKoordinat" class="mb-0 fs-5">-</p>
-                    </div>
-                </div>
-                
-                <div class="mb-3">
-                    <label class="fw-bold text-muted small">DESKRIPSI</label>
-                    <p id="detailDeskripsi" class="mb-0 p-3 bg-light rounded">-</p>
-                </div>
-                
-                <div class="mb-3" id="fotoContainer" style="display: none;">
-                    <label class="fw-bold text-muted small">FOTO</label>
-                    <br>
-                    <img id="detailFoto" src="" alt="Foto Laporan" class="img-fluid rounded border" style="max-height: 200px;">
-                </div>
-                
-                <div class="mb-3">
-                    <label class="fw-bold text-muted small">CATATAN ADMIN</label>
-                    <p id="detailCatatan" class="mb-0 p-3 bg-light rounded">-</p>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
-            </div>
         </div>
     </div>
 </div>
@@ -438,15 +287,14 @@ window.editLaporan = function(id) {
                             <label class="form-label fw-bold">Jenis Perkerasan</label>
                             <input type="text" class="form-control" id="editJenisPerkerasan" name="jenis_perkerasan" required>
                         </div>
-                       <div class="col-md-4 mb-3">
-    <label class="form-label">Status <span class="text-danger">*</span></label>
-    <select class="form-select" id="editStatus" name="status" required>
-        <option value="pending">Pending</option>
-        <option value="diproses">Diproses</option>  <!-- BUKAN proses -->
-        <option value="selesai">Selesai</option>
-        
-    </select>
-</div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Status <span class="text-danger">*</span></label>
+                            <select class="form-select" id="editStatus" name="status" required>
+                                <option value="pending">Pending</option>
+                                <option value="diproses">Diproses</option>
+                                <option value="selesai">Selesai</option>
+                            </select>
+                        </div>
                     </div>
                     
                     <div class="mb-3">
@@ -470,219 +318,140 @@ window.editLaporan = function(id) {
     </div>
 </div>
 
-<script>
-window.editLaporan = function(id) {
-    fetch('/laporan/' + id)
-    .then(response => response.json())
-    .then(l => {
-        console.log('Data laporan:', l);
-        
-        // Langsung gunakan l sebagai object laporan
-        document.getElementById('editId').value = l.id || '';
-        document.getElementById('editJalan').value = l.nama_jalan || '';
-        document.getElementById('editDesa').value = l.user?.desa || l.desa || '';
-        document.getElementById('editPanjang').value = l.panjang || '';
-        document.getElementById('editLHR').value = l.lhr || '';
-        document.getElementById('editKoordinat').value = l.koordinat || '';
-        document.getElementById('editJenisKerusakan').value = l.jenis_kerusakan || 'sedang';
-        document.getElementById('editJenisPerkerasan').value = l.jenis_perkerasan || '';
-        document.getElementById('editStatus').value = l.status || 'pending';
-        document.getElementById('editDeskripsi').value = l.deskripsi || '';
-        document.getElementById('editCatatan').value = l.catatan_admin || '';
-        
-        document.getElementById('editForm').action = '/laporan/update/' + id;
-        
-        new bootstrap.Modal(document.getElementById('editModal')).show();
-    })
-    .catch(error => {
-        console.error('Error:', error);
-        alert('Gagal mengambil data');
-    });
-};
-</script>
-<!-- MODAL DETAIL -->
-<div class="modal fade" id="detailModal" tabindex="-1">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header bg-info text-white">
-                <h5 class="modal-title"><i class="bi bi-info-circle me-2"></i>Detail Laporan</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+<!-- MODAL DETAIL LAPORAN (ELEGAN) -->
+<div class="modal fade" id="detailLaporanModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 overflow-hidden shadow-lg">
+            <!-- Header dengan gradien biru -->
+            <div class="modal-header bg-gradient-primary text-white border-0 py-3">
+                <h5 class="modal-title fw-semibold">
+                    <i class="bi bi-file-earmark-text me-2"></i>Detail Laporan
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="modal-body">
-                <table class="table table-bordered">
-                    <tr>
-                        <th width="30%">ID Laporan</th>
-                        <td id="detail_id">-</td>
-                    </tr>
-                    <tr>
-                        <th>Nama Jalan</th>
-                        <td id="detail_nama_jalan">-</td>
-                    </tr>
-                    <tr>
-                        <th>Desa</th>
-                        <td id="detail_desa">-</td>
-                    </tr>
-                    <tr>
-                        <th>Pelapor</th>
-                        <td id="detail_pelapor">-</td>
-                    </tr>
-                    <tr>
-                        <th>Email</th>
-                        <td id="detail_email">-</td>
-                    </tr>
-                    <tr>
-                        <th>Tanggal</th>
-                        <td id="detail_tanggal">-</td>
-                    </tr>
-                    <tr>
-                        <th>Jenis Kerusakan</th>
-                        <td id="detail_jenis_kerusakan">-</td>
-                    </tr>
-                    <tr>
-                        <th>Jenis Perkerasan</th>
-                        <td id="detail_jenis_perkerasan">-</td>
-                    </tr>
-                    <tr>
-                        <th>Panjang</th>
-                        <td id="detail_panjang">-</td>
-                    </tr>
-                    <tr>
-                        <th>LHR</th>
-                        <td id="detail_lhr">-</td>
-                    </tr>
-                    <tr>
-                        <th>Koordinat</th>
-                        <td id="detail_koordinat">-</td>
-                    </tr>
-                    <tr>
-                        <th>Status</th>
-                        <td id="detail_status">-</td>
-                    </tr>
-                    <tr>
-                        <th>Deskripsi</th>
-                        <td id="detail_deskripsi">-</td>
-                    </tr>
-                    <tr>
-                        <th>Catatan Admin</th>
-                        <td id="detail_catatan">-</td>
-                    </tr>
-                </table>
+            <div class="modal-body p-0">
+                <!-- Area Foto dengan background soft (hanya muncul jika ada foto) -->
+                <div id="fotoContainer" class="w-100 bg-soft-gray text-center p-4" style="display: none; background: #f8fafc;">
+                    <img id="detailFoto" src="" alt="Foto Laporan" class="img-fluid rounded-3 shadow-sm" style="max-height: 320px; object-fit: contain;">
+                </div>
                 
-                <div class="mt-3" id="foto_container" style="display: none;">
-                    <label class="fw-bold">Foto</label>
-                    <br>
-                    <img id="detail_foto" src="" alt="Foto Laporan" class="img-fluid rounded border" style="max-height: 200px;">
+                <!-- Konten Detail dengan padding rapi -->
+                <div class="p-4">
+                    <!-- Header info (ID dan Tanggal) dalam satu baris dengan border bawah -->
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-light">
+                        <div>
+                            <span class="text-muted small text-uppercase tracking-wide">ID Laporan</span>
+                            <p id="detailId" class="fw-bold fs-5 mb-0 text-primary"></p>
+                        </div>
+                        <div class="text-end">
+                            <span class="text-muted small text-uppercase tracking-wide">Tanggal</span>
+                            <p id="detailTanggal" class="fw-bold mb-0">-</p>
+                        </div>
+                    </div>
+
+                    <!-- Grid 2 kolom untuk informasi umum dengan card ringan -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <div class="info-card p-3 bg-light rounded-3">
+                                <i class="bi bi-signpost-split text-primary me-1"></i>
+                                <span class="text-muted small d-block">Nama Jalan</span>
+                                <p id="detailJalan" class="fw-semibold mb-0">-</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-card p-3 bg-light rounded-3">
+                                <i class="bi bi-geo-alt text-primary me-1"></i>
+                                <span class="text-muted small d-block">Desa</span>
+                                <p id="detailDesa" class="fw-semibold mb-0">-</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-card p-3 bg-light rounded-3">
+                                <i class="bi bi-person-circle text-primary me-1"></i>
+                                <span class="text-muted small d-block">Pelapor</span>
+                                <p id="detailPelapor" class="fw-semibold mb-0">-</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-card p-3 bg-light rounded-3">
+                                <i class="bi bi-envelope text-primary me-1"></i>
+                                <span class="text-muted small d-block">Email</span>
+                                <p id="detailEmail" class="fw-semibold mb-0 text-truncate">-</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Informasi teknis dalam bentuk badge (3 kolom) -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <div class="border rounded-3 p-3 text-center h-100">
+                                <span class="text-muted small d-block">Jenis Kerusakan</span>
+                                <span id="detailJenisKerusakan" class="badge bg-warning-subtle text-warning-emphasis fs-6 px-3 py-2 rounded-pill mt-1">-</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="border rounded-3 p-3 text-center h-100">
+                                <span class="text-muted small d-block">Perkerasan</span>
+                                <span id="detailJenisPerkerasan" class="badge bg-info-subtle text-info-emphasis fs-6 px-3 py-2 rounded-pill mt-1">-</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="border rounded-3 p-3 text-center h-100">
+                                <span class="text-muted small d-block">Status</span>
+                                <span id="detailStatus" class="badge fs-6 px-3 py-2 rounded-pill mt-1">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Detail teknis lainnya (grid 3 kolom) dengan garis bawah -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <div class="border-bottom pb-2">
+                                <span class="text-muted small">Panjang (m)</span>
+                                <p id="detailPanjang" class="fw-semibold mb-0">-</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="border-bottom pb-2">
+                                <span class="text-muted small">LHR (kendaraan/hari)</span>
+                                <p id="detailLHR" class="fw-semibold mb-0">-</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="border-bottom pb-2">
+                                <span class="text-muted small">Koordinat</span>
+                                <p id="detailKoordinat" class="fw-semibold mb-0 text-truncate">-</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Deskripsi dan Catatan Admin dengan card terpisah -->
+                    <div class="mb-3">
+                        <label class="text-muted small fw-semibold mb-1">
+                            <i class="bi bi-chat-text me-1"></i>Deskripsi
+                        </label>
+                        <div class="bg-light p-3 rounded-3">
+                            <p id="detailDeskripsi" class="mb-0">-</p>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="text-muted small fw-semibold mb-1">
+                            <i class="bi bi-pencil me-1"></i>Catatan Admin
+                        </label>
+                        <div class="bg-light p-3 rounded-3">
+                            <p id="detailCatatan" class="mb-0">-</p>
+                        </div>
+                    </div>
                 </div>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+            <div class="modal-footer bg-light border-0 py-3">
+                <button type="button" class="btn btn-outline-secondary px-4 rounded-pill" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle me-1"></i>Tutup
+                </button>
             </div>
         </div>
     </div>
 </div>
-<script>
-/// FUNGSI DETAIL
-window.detailLaporan = function(id) {
-    console.log('Mengambil data untuk ID:', id);
-    
-    fetch('/laporan/' + id)
-    .then(response => response.json())
-    .then(data => {
-        console.log('Data dari server:', data);
-        
-        // Ambil data laporan (langsung dari response)
-        const l = data;
-        
-        // Isi data dengan cara langsung
-        document.getElementById('detail_id').innerHTML = '<strong>#' + (l.id || '-') + '</strong>';
-        document.getElementById('detail_nama_jalan').textContent = l.nama_jalan || '-';
-        document.getElementById('detail_desa').textContent = l.user?.desa || l.desa || '-';
-        document.getElementById('detail_pelapor').textContent = l.user?.name || '-';
-        document.getElementById('detail_email').textContent = l.user?.email || '-';
-        
-        // Tanggal
-        if (l.tanggal_laporan) {
-            const date = new Date(l.tanggal_laporan);
-            document.getElementById('detail_tanggal').textContent = date.toLocaleDateString('id-ID', {
-                day: '2-digit',
-                month: 'long',
-                year: 'numeric'
-            });
-        } else {
-            document.getElementById('detail_tanggal').textContent = '-';
-        }
-        
-        document.getElementById('detail_jenis_kerusakan').textContent = l.jenis_kerusakan ? l.jenis_kerusakan.replace('_', ' ') : '-';
-        document.getElementById('detail_jenis_perkerasan').textContent = l.jenis_perkerasan || '-';
-        document.getElementById('detail_panjang').textContent = l.panjang ? l.panjang + ' m' : '-';
-        document.getElementById('detail_lhr').textContent = l.lhr ? l.lhr.toLocaleString() : '-';
-        document.getElementById('detail_koordinat').textContent = l.koordinat || '-';
-        document.getElementById('detail_deskripsi').textContent = l.deskripsi || '-';
-        document.getElementById('detail_catatan').textContent = l.catatan_admin || '-';
-        
-        // Status badge
-        let statusClass = 'bg-warning';
-        let statusText = 'Pending';
-        
-        if (l.status === 'diproses') {
-            statusClass = 'bg-info';
-            statusText = 'Diproses';
-        } else if (l.status === 'selesai') {
-            statusClass = 'bg-success';
-            statusText = 'Selesai';
-        } else if (l.status === 'ditolak') {
-            statusClass = 'bg-danger';
-            statusText = 'Ditolak';
-        }
-        
-        document.getElementById('detail_status').innerHTML = `<span class="badge ${statusClass} px-3 py-2">${statusText}</span>`;
-        
-        // Foto
-        const fotoContainer = document.getElementById('foto_container');
-        const fotoElement = document.getElementById('detail_foto');
-        
-        if (fotoContainer && fotoElement) {
-            if (l.foto) {
-                fotoElement.src = '/' + l.foto;
-                fotoContainer.style.display = 'block';
-            } else {
-                fotoContainer.style.display = 'none';
-            }
-        }
-        
-        // Tampilkan modal
-        const modal = new bootstrap.Modal(document.getElementById('detailModal'));
-        modal.show();
-    })
-    .catch(error => {
-        console.error('Error:', error);
-        alert('Gagal mengambil data: ' + error.message);
-    });
-};
-window.hapusLaporan = function(id, jalan) {
-    if (confirm('Yakin ingin menghapus laporan "' + jalan + '"?')) {
-        const form = document.createElement('form');
-        form.method = 'POST';
-        form.action = '/laporan/hapus/' + id;
-        form.style.display = 'none';
-        
-        const csrf = document.createElement('input');
-        csrf.type = 'hidden';
-        csrf.name = '_token';
-        csrf.value = '{{ csrf_token() }}';
-        
-        const method = document.createElement('input');
-        method.type = 'hidden';
-        method.name = '_method';
-        method.value = 'DELETE';
-        
-        form.appendChild(csrf);
-        form.appendChild(method);
-        document.body.appendChild(form);
-        form.submit();
-    }
-};
-</script>
 
 <!-- MODAL HAPUS LAPORAN -->
 <div class="modal fade" id="hapusLaporanModal" tabindex="-1" aria-hidden="true">
@@ -717,196 +486,286 @@ window.hapusLaporan = function(id, jalan) {
 @endsection
 
 @push('scripts')
-<script\>
-// FUNGSI HAPUS
-window.hapusLaporan = function(id, jalan) {
-    if (confirm('Yakin ingin menghapus laporan "' + jalan + '"?')) {
-        const form = document.createElement('form');
-        form.method = 'POST';
-        form.action = '/laporan/hapus/' + id;
-        form.style.display = 'none';
-        
-        const csrf = document.createElement('input');
-        csrf.type = 'hidden';
-        csrf.name = '_token';
-        csrf.value = '{{ csrf_token() }}';
-        
-        const method = document.createElement('input');
-        method.type = 'hidden';
-        method.name = '_method';
-        method.value = 'DELETE';
-        
-        form.appendChild(csrf);
-        form.appendChild(method);
-        document.body.appendChild(form);
-        form.submit();
-    }
-};
+<script>
+    // Fungsi edit
+    window.editLaporan = function(id) {
+        fetch('/laporan/' + id)
+        .then(response => response.json())
+        .then(l => {
+            document.getElementById('editId').value = l.id || '';
+            document.getElementById('editJalan').value = l.nama_jalan || '';
+            document.getElementById('editDesa').value = l.user?.desa || l.desa || '';
+            document.getElementById('editPanjang').value = l.panjang || '';
+            document.getElementById('editLHR').value = l.lhr || '';
+            document.getElementById('editKoordinat').value = l.koordinat || '';
+            document.getElementById('editJenisKerusakan').value = l.jenis_kerusakan || 'sedang';
+            document.getElementById('editJenisPerkerasan').value = l.jenis_perkerasan || '';
+            document.getElementById('editStatus').value = l.status || 'pending';
+            document.getElementById('editDeskripsi').value = l.deskripsi || '';
+            document.getElementById('editCatatan').value = l.catatan_admin || '';
+            
+            document.getElementById('editForm').action = '/laporan/update/' + id;
+            
+            new bootstrap.Modal(document.getElementById('editModal')).show();
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Gagal mengambil data');
+        });
+    };
 
-// Test fungsi
-console.log('Fungsi siap:', {
-    edit: typeof window.editLaporan,
-    detail: typeof window.detailLaporan,
-    hapus: typeof window.hapusLaporan
-});
+    // Fungsi detail
+    window.detailLaporan = function(id) {
+        fetch('/laporan/' + id)
+        .then(response => response.json())
+        .then(l => {
+            // Isi data
+            document.getElementById('detailId').innerHTML = '<strong>#' + (l.id || '-') + '</strong>';
+            document.getElementById('detailJalan').textContent = l.nama_jalan || '-';
+            document.getElementById('detailDesa').textContent = l.user?.desa || l.desa || '-';
+            document.getElementById('detailPelapor').textContent = l.user?.name || '-';
+            document.getElementById('detailEmail').textContent = l.user?.email || '-';
+            
+            // Tanggal
+            if (l.tanggal_laporan) {
+                const date = new Date(l.tanggal_laporan);
+                document.getElementById('detailTanggal').textContent = date.toLocaleDateString('id-ID', {
+                    day: '2-digit', month: 'long', year: 'numeric'
+                });
+            } else {
+                document.getElementById('detailTanggal').textContent = '-';
+            }
+            
+            document.getElementById('detailJenisKerusakan').textContent = l.jenis_kerusakan ? l.jenis_kerusakan.replace('_', ' ') : '-';
+            document.getElementById('detailJenisPerkerasan').textContent = l.jenis_perkerasan || '-';
+            document.getElementById('detailPanjang').textContent = l.panjang ? l.panjang + ' m' : '-';
+            document.getElementById('detailLHR').textContent = l.lhr ? l.lhr.toLocaleString() : '-';
+            document.getElementById('detailKoordinat').textContent = l.koordinat || '-';
+            document.getElementById('detailDeskripsi').textContent = l.deskripsi || '-';
+            document.getElementById('detailCatatan').textContent = l.catatan_admin || '-';
+            
+            // Status badge
+            let statusClass = 'bg-warning-subtle text-warning-emphasis', statusText = 'Pending';
+            if (l.status === 'diproses') { statusClass = 'bg-info-subtle text-info-emphasis'; statusText = 'Diproses'; }
+            else if (l.status === 'selesai') { statusClass = 'bg-success-subtle text-success-emphasis'; statusText = 'Selesai'; }
+           
+            document.getElementById('detailStatus').innerHTML = `<span class="badge ${statusClass} px-3 py-2 rounded-pill">${statusText}</span>`;
+            
+            // Foto
+            const fotoContainer = document.getElementById('fotoContainer');
+            const fotoElement = document.getElementById('detailFoto');
+            if (l.foto_url) {
+                fotoElement.src = l.foto_url;
+                fotoContainer.style.display = 'block';
+            } else {
+                fotoContainer.style.display = 'none';
+            }
+            
+            // Tampilkan modal
+            new bootstrap.Modal(document.getElementById('detailLaporanModal')).show();
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Gagal mengambil data: ' + error.message);
+        });
+    };
+
+    // Fungsi hapus menggunakan modal
+    window.hapusLaporan = function(id, jalan) {
+        document.getElementById('hapusId').textContent = id;
+        document.getElementById('hapusJalan').textContent = jalan;
+        document.getElementById('formHapusLaporan').action = '/laporan/hapus/' + id;
+        new bootstrap.Modal(document.getElementById('hapusLaporanModal')).show();
+    };
 </script>
-
 @endpush
+
 @push('styles')
 <style>
-<style>
-/* Memperbaiki tampilan modal detail */
-#detailLaporanModal .modal-content {
-    border: none;
-    border-radius: 12px;
-    overflow: hidden;
-}
-
-#detailLaporanModal .modal-header {
-    padding: 1rem 1.5rem;
-}
-
-#detailLaporanModal .modal-body {
-    padding: 1.5rem;
-    max-height: 70vh;
-    overflow-y: auto;
-}
-
-#detailLaporanModal .modal-body::-webkit-scrollbar {
-    width: 5px;
-}
-
-#detailLaporanModal .modal-body::-webkit-scrollbar-thumb {
-    background: #ccc;
-    border-radius: 5px;
-}
-
-/* Membuat label lebih rapi */
-#detailLaporanModal .fw-bold.text-muted.small {
-    display: block;
-    margin-bottom: 0.2rem;
-    font-size: 0.7rem;
-    letter-spacing: 0.3px;
-}
-
-/* Memperbaiki tampilan value */
-#detailLaporanModal .fs-5 {
-    font-size: 1rem !important;
-    font-weight: 500;
-    padding: 0.3rem 0;
-    border-bottom: 1px dashed #eee;
-}
-
-/* Membuat background untuk deskripsi dan catatan */
-#detailLaporanModal .bg-light.rounded {
-    background-color: #f8f9fa !important;
-    padding: 0.8rem !important;
-    border-left: 3px solid #0d6efd;
-    font-size: 0.95rem;
-    line-height: 1.5;
-}
-
-/* Memperbaiki tampilan foto */
-#detailLaporanModal #fotoContainer {
-    text-align: center;
-    padding: 0.5rem;
-    background-color: #f8f9fa;
-    border-radius: 8px;
-}
-
-#detailLaporanModal #detailFoto {
-    max-height: 200px;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-}
-
-/* Membuat row lebih rapat */
-#detailLaporanModal .row {
-    margin-bottom: 0.5rem;
-}
-
-#detailLaporanModal .mb-3 {
-    margin-bottom: 1rem !important;
-}
-
-/* Styling untuk badge status */
-#detailLaporanModal #detailStatus span {
-    display: inline-block;
-    padding: 0.4rem 1rem !important;
-    font-size: 0.85rem;
-    font-weight: 500;
-    border-radius: 20px;
-}
-
-/* Warna badge */
-#detailLaporanModal #detailStatus .bg-warning {
-    background-color: #ffc107 !important;
-    color: #000 !important;
-}
-
-#detailLaporanModal #detailStatus .bg-info {
-    background-color: #0dcaf0 !important;
-    color: #000 !important;
-}
-
-#detailLaporanModal #detailStatus .bg-success {
-    background-color: #198754 !important;
-    color: #fff !important;
-}
-
-#detailLaporanModal #detailStatus .bg-danger {
-    background-color: #dc3545 !important;
-    color: #fff !important;
-}
-
-/* Hover effect untuk setiap baris */
-#detailLaporanModal .col-md-4, 
-#detailLaporanModal .col-md-6 {
-    transition: all 0.2s ease;
-    padding: 0 0.5rem;
-}
-
-/* Membuat garis pemisah antar section */
-#detailLaporanModal .row:not(:last-child) {
-    border-bottom: 1px solid #f0f0f0;
-    padding-bottom: 0.5rem;
-}
-
-/* Responsif untuk mobile */
-@media (max-width: 768px) {
-    #detailLaporanModal .modal-body {
-        padding: 1rem;
+    /* Gradien dan warna kustom */
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #0d6efd, #0b5ed7);
     }
-    
-    #detailLaporanModal .fs-5 {
-        font-size: 0.95rem !important;
+    .bg-soft-gray {
+        background-color: #f8fafc;
     }
-    
-    #detailLaporanModal .row {
-        margin-bottom: 0.25rem;
+    .tracking-wide {
+        letter-spacing: 0.5px;
     }
-    
-    #detailLaporanModal .col-md-4,
-    #detailLaporanModal .col-md-6 {
-        margin-bottom: 0.5rem;
-    }
-}
 
-/* Animasi modal */
-#detailLaporanModal .modal-content {
-    animation: slideIn 0.3s ease;
-}
+    /* Info Card - diperkecil dan lebih elegan */
+    .info-card {
+        transition: all 0.2s;
+        border-left: 4px solid #93a2b9;
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        background-color: #ffffff;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    }
+    .info-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+    }
 
-@keyframes slideIn {
-    from {
-        transform: translateY(-30px);
-        opacity: 0;
+    /* Label dalam info card */
+    .info-card .text-muted.small {
+        font-size: 0.7rem;
+        line-height: 1.2;
     }
-    to {
-        transform: translateY(0);
-        opacity: 1;
+
+    /* Nilai dalam info card */
+    .info-card p {
+        font-size: 0.9rem;
+        margin-bottom: 0;
+        font-weight: 500;
     }
-}
-</style>
+
+    /* Badge dengan warna lembut dan ukuran lebih kecil */
+    .badge.bg-warning-subtle {
+        background-color: #fff3cd;
+        color: #856404;
+        font-size: 0.8rem;
+        padding: 0.35rem 0.8rem;
+        border-radius: 50px;
+    }
+    .badge.bg-info-subtle {
+        background-color: #d1ecf1;
+        color: #0c5460;
+        font-size: 0.8rem;
+        padding: 0.35rem 0.8rem;
+        border-radius: 50px;
+    }
+    .badge.bg-success-subtle {
+        background-color: #d4edda;
+        color: #155724;
+        font-size: 0.8rem;
+        padding: 0.35rem 0.8rem;
+        border-radius: 50px;
+    }
+    .badge.bg-danger-subtle {
+        background-color: #f8d7da;
+        color: #842029;
+        font-size: 0.8rem;
+        padding: 0.35rem 0.8rem;
+        border-radius: 50px;
+    }
+
+    /* Border container untuk badge */
+    .border.rounded-3.p-3 {
+        padding: 0.75rem !important;
+    }
+
+    /* Mengurangi jarak antar baris */
+    .row.g-3 {
+        --bs-gutter-y: 0.75rem;
+    }
+    .row.g-3.mb-4 {
+        margin-bottom: 1.5rem !important;
+    }
+
+    /* Memperkecil teks pada detail teknis */
+    .border-bottom.pb-2 span {
+        font-size: 0.7rem;
+    }
+    .border-bottom.pb-2 p {
+        font-size: 0.9rem;
+        margin-bottom: 0.2rem;
+    }
+
+    /* Deskripsi dan catatan admin */
+    .bg-light.p-3.rounded-3 {
+        padding: 0.75rem !important;
+        font-size: 0.9rem;
+    }
+
+    /* Animasi modal */
+    #detailLaporanModal .modal-content {
+        animation: slideIn 0.3s ease;
+    }
+    @keyframes slideIn {
+        from {
+            transform: translateY(-30px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    /* Pagination styling - lebih rapi */
+    .pagination {
+        gap: 4px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .page-item .page-link {
+        border-radius: 10px;
+        margin: 0 2px;
+        padding: 0.5rem 0.85rem;
+        color: #495057;
+        border: 1px solid #dee2e6;
+        background-color: white;
+        transition: all 0.2s ease-in-out;
+        font-weight: 500;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    }
+
+    .page-item .page-link:hover {
+        background-color: #f1f5f9;
+        border-color: #cbd5e1;
+        color: #0d6efd;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(13, 110, 253, 0.1);
+        z-index: 2;
+    }
+
+    .page-item.active .page-link {
+        background: linear-gradient(135deg, #0d6efd, #0b5ed7);
+        border-color: #0d6efd;
+        color: white;
+        box-shadow: 0 4px 10px rgba(13, 110, 253, 0.3);
+    }
+
+    .page-item.disabled .page-link {
+        color: #adb5bd;
+        background-color: #f8f9fa;
+        border-color: #dee2e6;
+        pointer-events: none;
+        opacity: 0.7;
+        transform: none;
+        box-shadow: none;
+    }
+
+    .page-item:first-child .page-link,
+    .page-item:last-child .page-link {
+        font-size: 1.1rem;
+        line-height: 1;
+        padding: 0.5rem 1rem;
+    }
+
+    @media (max-width: 576px) {
+        .page-item .page-link {
+            padding: 0.4rem 0.7rem;
+            font-size: 0.9rem;
+        }
+        .pagination {
+            gap: 2px;
+        }
+    }
+
+    /* Responsif */
+    @media (max-width: 768px) {
+        .modal-body .p-4 {
+            padding: 1rem !important;
+        }
+        .info-card .fs-5 {
+            font-size: 1rem !important;
+        }
+        .info-card p {
+            font-size: 0.85rem;
+        }
+    }
 </style>
 @endpush

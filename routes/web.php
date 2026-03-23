@@ -45,7 +45,9 @@ Route::get('/home', [HomeController::class, 'index'])->name('home.index');
 Route::get('/', [UserController::class, 'index'])->name('home');
 Route::get('/info', [UserController::class, 'index'])->name('info');
 // Route untuk dashboard
-Route::get('/dashboard', [UserController::class, 'dashboard'])->name('dashboard');
+Route::get('/dashboard', [UserController::class, 'dashboard'])
+    ->middleware('auth')
+    ->name('dashboard');
 // Route untuk buat laporan (form)
 Route::get('/buatLaporan', [UserController::class, 'createLaporan'])->name('lapor.create');
 // Route untuk simpan laporan (POST)
@@ -103,18 +105,23 @@ Route::get('/', function () {
 
 
 Route::prefix('admin')->group(function () {
- // Route untuk Kriteria
-Route::get('/kelolaKriteria', [KriteriaController::class, 'kelolaKriteria'])->name('admin.kelolaKriteria');
-Route::post('/kriteria/store', [KriteriaController::class, 'store'])->name('admin.kriteria.store');
-Route::get('/kriteria/{id}/edit', [KriteriaController::class, 'edit'])->name('admin.kriteria.edit');
-Route::post('/kriteria/update/{id}', [KriteriaController::class, 'update'])->name('kriteria.update');
-Route::post('/kriteria/delete/{id}', [KriteriaController::class, 'destroy'])->name('admin.kriteria.delete');
-Route::post('/kriteria/update/{id}', [KriteriaController::class, 'update'])->name('kriteria.update');
-Route::put('/kriteria/{id}', [KriteriaController::class, 'update'])->name('kriteria.update');
+     Route::get('/kelolaKriteria', [KriteriaController::class, 'kelolaKriteria'])->name('admin.kelolaKriteria');
 
+    // Kriteria
+    Route::post('/kriteria/store', [KriteriaController::class, 'storeKriteria'])->name('admin.kriteria.store');
+    Route::put('/kriteria/{id}', [KriteriaController::class, 'updateKriteria'])->name('admin.kriteria.update');
+    Route::delete('/kriteria/{id}', [KriteriaController::class, 'destroyKriteria'])->name('admin.kriteria.delete');
 
-    Route::get('/kelolaLaporan', [KelolaLaporanController::class, 'kelolaLaporan'])->name('admin.kelolaLaporan');
-    Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
+    // SubKriteria Perkerasan
+    Route::post('/subkriteria-perkerasan/store', [KriteriaController::class, 'storeSubPerkerasan'])->name('admin.subkriteria_perkerasan.store');
+    Route::put('/subkriteria-perkerasan/{id}', [KriteriaController::class, 'updateSubPerkerasan'])->name('admin.subkriteria_perkerasan.update');
+    Route::delete('/subkriteria-perkerasan/{id}', [KriteriaController::class, 'destroySubPerkerasan'])->name('admin.subkriteria_perkerasan.delete');
+
+    // SubKriteria Kondisi
+    Route::post('/subkriteria-kondisi/store', [KriteriaController::class, 'storeSubKondisi'])->name('admin.subkriteria_kondisi.store');
+    Route::put('/subkriteria-kondisi/{id}', [KriteriaController::class, 'updateSubKondisi'])->name('admin.subkriteria_kondisi.update');
+    Route::delete('/subkriteria-kondisi/{id}', [KriteriaController::class, 'destroySubKondisi'])->name('admin.subkriteria_kondisi.delete');
+    
 
 
     /////////// Kelola Jalan
@@ -128,7 +135,7 @@ Route::put('/kriteria/{id}', [KriteriaController::class, 'update'])->name('krite
     // web.php
     Route::get('/admin/jalan/get/{id}', [KelolaJalanController::class, 'getData'])->name('admin.jalan.get');
     });
-
+   
     // Route untuk mendapatkan data pengguna via AJAX
   
 
@@ -160,10 +167,16 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/prioritas-jalan', [PrioritasController::class, 'prioritasJalan'])->name('admin.prioritasJalan');
     Route::get('/vikor/hitung', [PrioritasController::class, 'hitung'])->name('vikor.hitung');
     Route::get('/vikor/hasil', [PrioritasController::class, 'hasil'])->name('vikor.hasil');
+    Route::get('/prioritas-jalan/filter', [PrioritasJalanController::class, 'filter'])->name('prioritas-jalan.filter');
 
     //Hasil Perhitungan SPK
-    Route::get('/hasilPerhitungan', [HasilPerhitunganController::class, 'hasilPerhitungan'])->name('admin.HasilPerhitungan');
-
+    //Route::get('/hasilPerhitungan', [HasilPerhitunganController::class, 'hasilPerhitungan'])->name('admin.HasilPerhitungan');
+    Route::post('/hitung-vikor', [PrioritasController::class, 'hitungVikor'])->name('admin.hitungVikor');
+    Route::get('/hasil-perhitungan', [PrioritasController::class, 'hasilPerhitungan'])->name('admin.hasilPerhitungan');
+    Route::get('/hasil-perhitungan', [PrioritasController::class, 'hasilPerhitungan'])->name('admin.HasilPerhitungan');
+    Route::post('/hitung-vikor', [PrioritasController::class, 'hitungVikor'])->name('admin.hitungVikor');
+    Route::get('/hasil-pdf', [PrioritasController::class, 'hasilPdf'])->name('admin.hasil-pdf');
+    
     //rOUTE PENGGUNA ONLINE
      Route::middleware(['auth', 'user.activity'])
     ->get('/admin/dashboard', [AdminController::class, 'dashboard'])

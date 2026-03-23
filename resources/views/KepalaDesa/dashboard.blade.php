@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Informasi Sistem Pelaporan - SPK PUPR</title>
-     <!-- Bootstrap 5 -->
+    <!-- Bootstrap 5 -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
@@ -737,6 +737,45 @@
             margin-left: 1rem;
         }
         
+        /* Map Section */
+        .map-container {
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            transition: transform 0.3s ease;
+        }
+        .map-container:hover {
+            transform: scale(1.02);
+        }
+        .map-card {
+            background: white;
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: var(--shadow-md);
+            height: 100%;
+        }
+        .map-iframe {
+            width: 100%;
+            height: 400px;
+            border: 0;
+            border-radius: 16px;
+        }
+        .btn-map {
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-map:hover {
+            background: var(--pupr-navy);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+            color: white;
+        }
+        
        /* CTA Section - Simple Mewah */
 .cta-section {
     background: 
@@ -981,6 +1020,10 @@
                 flex: 0 1 100%;
                 max-width: 100%;
             }
+            
+            .map-iframe {
+                height: 300px;
+            }
         }
     </style>
 </head>
@@ -1166,33 +1209,70 @@
         </div>
     </section>
 
-    <!-- Recent Activity -->
-    {{-- <section class="content-section" id="aktivitas">
-        <div class="container">
-            <h2 class="section-title" data-aos="fade-up"><span>Aktivitas</span> Terbaru</h2>
-            
-            <div class="activity-timeline"> --}}
-                {{-- @forelse($aktivitasTerbaru ?? [] as $aktivitas)
-                <div class="activity-item" data-aos="fade-up" data-aos-delay="{{ $loop->index * 50 }}">
-                    <div class="activity-date">{{ \Carbon\Carbon::parse($aktivitas->created_at)->format('d M Y - H:i') }}</div>
-                    <div class="activity-content">
-                        <strong>{{ $aktivitas->nama_jalan }}</strong> - 
-                        {{ Str::limit($aktivitas->deskripsi, 80) }}
-                        <span class="activity-badge">{{ ucfirst($aktivitas->jenis_kerusakan) }}</span>
-                        <span class="badge bg-{{ $aktivitas->status == 'selesai' ? 'success' : ($aktivitas->status == 'diproses' ? 'warning' : 'secondary') }}">
-                            {{ $aktivitas->status }}
-                        </span>
+   <!-- Recent Activity - dengan padding bawah lebih kecil -->
+<section class="content-section pb-5" id="aktivitas">
+    <div class="container">
+        <h2 class="section-title" data-aos="fade-up"><span>Aktivitas</span> Terbaru</h2>
+        
+        <div class="activity-timeline">
+            @forelse($aktivitasTerbaru ?? [] as $aktivitas)
+            <div class="activity-item" data-aos="fade-up" data-aos-delay="{{ $loop->index * 50 }}">
+                <div class="activity-date">{{ \Carbon\Carbon::parse($aktivitas->created_at)->format('d M Y - H:i') }}</div>
+                <div class="activity-content">
+                    <strong>{{ $aktivitas->nama_jalan }}</strong> - 
+                    {{ Str::limit($aktivitas->deskripsi, 80) }}
+                    <span class="activity-badge">{{ ucfirst($aktivitas->jenis_kerusakan) }}</span>
+                    <span class="badge bg-{{ $aktivitas->status == 'selesai' ? 'success' : ($aktivitas->status == 'diproses' ? 'warning' : 'secondary') }}">
+                        {{ $aktivitas->status }}
+                    </span>
+                </div>
+            </div>
+            @empty
+            <div class="alert alert-info text-center py-4" data-aos="fade-up">
+                <i class="bi bi-info-circle fs-3 d-block mb-2"></i>
+                Belum ada aktivitas terbaru
+            </div>
+            @endforelse
+        </div>
+    </div>
+</section>
+
+<!-- ========== SECTION LOKASI KANTOR PUPR - dengan padding atas lebih kecil ========== -->
+<section class="content-section pt-4" id="lokasi">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="map-card" data-aos="fade-up">
+                    <h3 class="fw-bold mb-3" style="color: var(--pupr-navy);">
+                        <i class="bi bi-geo-alt-fill text-warning me-2"></i> Lokasi Kantor PUPR
+                    </h3>
+                    <p class="text-muted mb-4">
+                        Dinas Pekerjaan Umum dan Penataan Ruang Kabupaten Manggarai<br>
+                        Jl. Ahmad Yani No. 12, Ruteng, Manggarai, Nusa Tenggara Timur
+                    </p>
+                    <div class="map-container">
+                        <iframe 
+                            class="map-iframe"
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3952.957565111654!2d120.462323!3d-8.618213!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2dcdc9f2f0e5b8b3%3A0x5c9b8f2e6a7d0e3!2sDinas%20PUPR%20Kabupaten%20Manggarai!5e0!3m2!1sid!2sid!4v1711111111111!5m2!1sid!2sid"
+                            allowfullscreen=""
+                            loading="lazy"
+                            referrerpolicy="no-referrer-when-downgrade">
+                        </iframe>
+                    </div>
+                    <div class="mt-4 text-center">
+                        <a href="https://maps.app.goo.gl/Vnow65KLzf2eBVQ49?g_st=iw" 
+                           target="_blank" 
+                           rel="noopener noreferrer" 
+                           class="btn btn-map">
+                            <i class="bi bi-map me-2"></i> Buka di Google Maps
+                        </a>
                     </div>
                 </div>
-                @empty
-                <div class="alert alert-info text-center py-4" data-aos="fade-up">
-                    <i class="bi bi-info-circle fs-3 d-block mb-2"></i>
-                    Belum ada aktivitas terbaru
-                </div>
-                @endforelse --}}
-            {{-- </div>
+            </div>
         </div>
-    </section> --}}
+        
+    </div>
+</section>
 
     <!-- CTA Section -->
     <section class="cta-section">
@@ -1226,48 +1306,69 @@
                         Sistem terintegrasi untuk pelaporan dan penanganan perbaikan infrastruktur jalan di Kabupaten Manggarai. Dikelola oleh Dinas Pekerjaan Umum dan Penataan Ruang.
                     </p>
                 </div>
-                
-                <div class="col-lg-4 mb-4" data-aos="fade-up" data-aos-delay="100">
-                    <h5 class="footer-heading">Kontak Admin</h5>
-                    @php
-                        use App\Models\User;
-                        $admin = User::where('role', 'admin')->first();
-                        $telepon = $admin->telepon ?? '02112345678';
-                        $email = $admin->email ?? 'info@pupr-manggarai.go.id';
-                        $displayTelepon = $admin->telepon ?? '(021) 1234-5678';
-                        $displayEmail = $admin->email ?? 'info@pupr-manggarai.go.id';
-                    @endphp
+              <div class="col-lg-4 mb-4" data-aos="fade-up" data-aos-delay="100">
+             <h5 class="footer-heading">Kontak Admin</h5>
+                @php
+                    use App\Models\User;
+                    $admin = User::where('role', 'admin')->first();
                     
-                    <ul class="list-unstyled">
-                        <li class="mb-3">
-                            <i class="bi bi-person-circle me-2 text-warning"></i>
-                            <span class="text-secondary">{{ $admin->name ?? 'Admin PUPR' }}</span>
-                        </li>
-                        <li class="mb-3">
-                            <i class="bi bi-telephone me-2 text-warning"></i>
-                            <a href="tel:{{ $telepon }}" class="footer-link">
-                                {{ $displayTelepon }}
-                            </a>
-                        </li>
-                        <li class="mb-3">
-                            <i class="bi bi-envelope me-2 text-warning"></i>
-                            <a href="mailto:{{ $email }}" class="footer-link">
-                                {{ $displayEmail }}
-                            </a>
-                        </li>
-                        <li class="mb-3">
-                            <i class="bi bi-clock me-2 text-warning"></i>
-                            <span class="text-secondary">Senin-Jumat: 08.00-16.00 WITA</span>
-                        </li>
-                    </ul>
-                </div>
+                    // Data mentah untuk keperluan link
+                    $telepon = $admin->telepon ?? '02112345678';
+                    $email = $admin->email ?? 'info@pupr-manggarai.go.id';
+                    
+                    // Data untuk ditampilkan
+                    $displayTelepon = $admin->telepon ?? '(021) 1234-5678';
+                    $displayEmail = $admin->email ?? 'info@pupr-manggarai.go.id';
+                    $displayNama = $admin->name ?? 'Admin PUPR';
+                    
+                    // Format nomor untuk WhatsApp (format internasional tanpa karakter non-digit)
+                    $cleanPhone = preg_replace('/[^0-9]/', '', $telepon);
+                    if (substr($cleanPhone, 0, 1) == '0') {
+                        // Ganti angka 0 di depan dengan 62 (kode Indonesia)
+                        $waNumber = '62' . substr($cleanPhone, 1);
+                    } else {
+                        // Jika sudah tidak diawali 0, asumsikan sudah internasional
+                        $waNumber = $cleanPhone;
+                    }
+                @endphp
                 
+                <ul class="list-unstyled">
+                    <li class="mb-3">
+                        <i class="bi bi-person-circle me-2 text-warning"></i>
+                        <span class="text-secondary">{{ $displayNama }}</span>
+                    </li>
+                    <li class="mb-3">
+                        <i class="bi bi-whatsapp me-2 text-warning"></i>
+                        <a href="https://wa.me/{{ $waNumber }}" class="footer-link" target="_blank" rel="noopener noreferrer">
+                            {{ $displayTelepon }}
+                        </a>
+                    </li>
+                    <li class="mb-3">
+                        <i class="bi bi-envelope me-2 text-warning"></i>
+                        <a href="mailto:{{ $email }}" class="footer-link">
+                            {{ $displayEmail }}
+                        </a>
+                    </li>
+                    <li class="mb-3">
+                        <i class="bi bi-clock me-2 text-warning"></i>
+                        <span class="text-secondary">Senin-Jumat: 08.00-16.00 WITA</span>
+                    </li>
+                    <li class="mb-3">
+                        <i class="bi bi-geo-alt me-2 text-warning"></i>
+                        <a href="https://maps.app.goo.gl/Vnow65KLzf2eBVQ49?g_st=iw" 
+                           target="_blank" rel="noopener noreferrer" class="footer-link">
+                            Lihat Peta Lokasi
+                        </a>
+                    </li>
+                </ul>
+            </div>
                 <div class="col-lg-4 mb-4" data-aos="fade-up" data-aos-delay="200">
                     <h5 class="footer-heading">Tautan Cepat</h5>
                     <ul class="list-unstyled">
                         <li class="mb-3"><a href="#home" class="footer-link"><i class="bi bi-chevron-right me-2"></i>Beranda</a></li>
                         <li class="mb-3"><a href="#status" class="footer-link"><i class="bi bi-chevron-right me-2"></i>Status Laporan</a></li>
                         <li class="mb-3"><a href="#aktivitas" class="footer-link"><i class="bi bi-chevron-right me-2"></i>Aktivitas Terbaru</a></li>
+                        <li class="mb-3"><a href="#lokasi" class="footer-link"><i class="bi bi-chevron-right me-2"></i>Lokasi Kantor</a></li>
                         <li class="mb-3"><a href="#kontak" class="footer-link"><i class="bi bi-chevron-right me-2"></i>Kontak</a></li>
                     </ul>
                 </div>
@@ -1277,7 +1378,7 @@
             
             <div class="text-center">
                 <p class="mb-0 text-secondary">
-                    © 2024 Dinas PUPR Kabupaten Manggarai. Semua hak dilindungi.
+                    © 2026 Dinas PUPR Kabupaten Manggarai. Semua hak dilindungi.
                 </p>
             </div>
         </div>

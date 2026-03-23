@@ -99,7 +99,7 @@
         }
 
         .nav-item .nav-link {
-            color: #334155;
+            color: #46576f;
             font-weight: 600;
             padding: 10px 18px;
             border-radius: 12px;
@@ -235,8 +235,8 @@
         }
 
         .form-header {
-            background: linear-gradient(135deg, var(--pupr-blue) 0%, var(--pupr-dark-blue) 100%);
-            color: white;
+           background: linear-gradient(135deg, #6a7f94 0%, #2b3b49 100%);
+            color: rgb(254, 243, 243);
             padding: 2rem;
             position: relative;
             overflow: hidden;
@@ -249,7 +249,7 @@
             right: 0;
             width: 200px;
             height: 200px;
-            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            background: radial-gradient(circle, rgba(230, 42, 42, 0.1) 0%, transparent 70%);
         }
 
         .header-content {
@@ -494,7 +494,7 @@
                     <div class="d-flex justify-content-between align-items-start">
                         <div>
                             <h1 class="form-title">📝 Laporan Kerusakan Jalan</h1>
-                            <p class="form-subtitle">Laporkan kondisi jalan untuk prioritas perbaikan</p>
+                            <p class="form-subtitle">Laporkan kerusakan jalan di wilayah Anda</p>
                         </div>
                         <span class="user-badge">
                             <i class="bi bi-person-circle"></i>

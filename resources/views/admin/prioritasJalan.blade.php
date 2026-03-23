@@ -4,6 +4,24 @@
 @section('page-title', 'Kelola Jalan')
 
 @section('content')
+<style>
+/* Paksa tampilan di modal detail */
+#detailJalanModal .table td,
+#detailJalanModal .table th {
+    color: #212529 !important;
+    background-color: transparent !important;
+}
+#detailJalanModal .table tr {
+    display: table-row !important;
+    visibility: visible !important;
+}
+#detailJalanModal .table {
+    background-color: white !important;
+}
+#detailJalanModal [style*="display: none"] {
+    display: table-row !important;
+}
+</style>
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <p class="text-muted mb-0">Kelola data jalan di kabupaten</p>
@@ -13,19 +31,32 @@
         </button>
     </div>
 
-    <!-- Tabel Sederhana -->
+    <!-- Tabel Jalan -->
     <div class="card shadow-sm">
-        <div class="card-header bg-light fw-bold d-flex justify-content-between align-items-center">
-            <span>Daftar Jalan</span>
-            <div class="d-flex align-items-center">
-                <div class="input-group input-group-sm" style="width: 250px;">
-                    <input type="text" class="form-control" id="searchJalan" placeholder="Cari jalan...">
-                    <button class="btn btn-outline-secondary" type="button">
-                        <i class="bi bi-search"></i>
-                    </button>
-                </div>
-            </div>
+       <div class="card-header bg-light fw-bold d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <span>Daftar Jalan</span>
+    <div class="d-flex align-items-center flex-wrap gap-2">
+        <!-- Dropdown Filter Kondisi -->
+        <div class="dropdown">
+            <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" id="filterDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-funnel me-1"></i> <span id="filterLabel">Semua</span>
+            </button>
+            <ul class="dropdown-menu" aria-labelledby="filterDropdown">
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item filter-option" href="#" data-filter="sedang"><i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>Sedang</a></li>
+                <li><a class="dropdown-item filter-option" href="#" data-filter="ringan"><i class="bi bi-exclamation-diamond-fill text-warning me-2"></i>Rusak Ringan</a></li>
+                <li><a class="dropdown-item filter-option" href="#" data-filter="berat"><i class="bi bi-x-octagon-fill text-danger me-2"></i>Rusak Berat</a></li>
+            </ul>
         </div>
+        <!-- Pencarian -->
+        <div class="input-group input-group-sm" style="width: 250px;">
+            <input type="text" class="form-control" id="searchJalan" placeholder="Cari jalan...">
+            <button class="btn btn-outline-secondary" type="button">
+                <i class="bi bi-search"></i>
+            </button>
+        </div>
+    </div>
+</div>
         
         <div class="card-body">
             <div class="table-responsive">
@@ -43,7 +74,9 @@
                     </thead>
                     <tbody>
                         @forelse($jalan as $index => $item)
-                        <tr>
+                        <tr data-sedang="{{ $item->sedang_km ?? 0 }}" 
+                            data-ringan="{{ $item->rusak_ringan_km ?? 0 }}" 
+                            data-berat="{{ $item->rusak_berat_km ?? 0 }}">
                             <td class="text-center">
                                 <input type="checkbox" class="select-jalan" 
                                        value="{{ $item->id }}"
@@ -78,20 +111,7 @@
                                         data-bs-target="#detailJalanModal">
                                     <i class="bi bi-eye"></i> Detail
                                 </button>
-                                
-                                <button type="button" class="btn btn-sm btn-warning me-1"
-                                        onclick="isiEdit('{{ $item->id }}')"
-                                        data-bs-toggle="modal" 
-                                        data-bs-target="#editJalanModal">
-                                    <i class="bi bi-pencil"></i> Edit
-                                </button>
-                                
-                                <button type="button" class="btn btn-sm btn-danger" 
-                                        onclick="isiHapus('{{ $item->id }}', '{{ $item->Nama_Ruas }}')"
-                                        data-bs-toggle="modal" 
-                                        data-bs-target="#hapusJalanModal">
-                                    <i class="bi bi-trash"></i> Hapus
-                                </button>
+                                <!-- Tombol Edit dan Hapus telah dihapus -->
                             </td>
                         </tr>
                         @empty
@@ -107,15 +127,13 @@
             </div>
         </div>
     </div>
-
+    
     <!-- MODAL DETAIL -->
-    <div class="modal fade" id="detailJalanModal" tabindex="-1" aria-labelledby="detailJalanModalLabel" aria-hidden="true">
+    <div class="modal fade" id="detailJalanModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header bg-info text-white">
-                    <h5 class="modal-title" id="detailJalanModalLabel">
-                        <i class="bi bi-info-circle me-2"></i>Detail Jalan
-                    </h5>
+                    <h5 class="modal-title"><i class="bi bi-info-circle me-2"></i>Detail Jalan</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
@@ -153,7 +171,7 @@
                             </div>
                         </div>
                         
-                        <!-- Kondisi Jalan -->
+                        <!-- Kondisi Jalan dengan Persentase -->
                         <div class="col-md-12">
                             <div class="card">
                                 <div class="card-header bg-light fw-bold">Kondisi Jalan</div>
@@ -161,30 +179,30 @@
                                     <div class="row">
                                         <div class="col-md-3">
                                             <div class="border rounded p-2 text-center bg-success text-white">
-                                                <strong>Baik</strong>
-                                                <hr class="my-1">
-                                                <span id="detail_baik">0 km</span>
+                                                <strong>Baik</strong><hr class="my-1">
+                                                <span id="detail_baik">0 km</span><br>
+                                                <small id="detail_baik_persen">(0%)</small>
                                             </div>
                                         </div>
                                         <div class="col-md-3">
                                             <div class="border rounded p-2 text-center bg-warning">
-                                                <strong>Sedang</strong>
-                                                <hr class="my-1">
-                                                <span id="detail_sedang">0 km</span>
+                                                <strong>Sedang</strong><hr class="my-1">
+                                                <span id="detail_sedang">0 km</span><br>
+                                                <small id="detail_sedang_persen">(0%)</small>
                                             </div>
                                         </div>
                                         <div class="col-md-3">
                                             <div class="border rounded p-2 text-center bg-warning text-dark">
-                                                <strong>Rusak Ringan</strong>
-                                                <hr class="my-1">
-                                                <span id="detail_ringan">0 km</span>
+                                                <strong>Rusak Ringan</strong><hr class="my-1">
+                                                <span id="detail_ringan">0 km</span><br>
+                                                <small id="detail_ringan_persen">(0%)</small>
                                             </div>
                                         </div>
                                         <div class="col-md-3">
                                             <div class="border rounded p-2 text-center bg-danger text-white">
-                                                <strong>Rusak Berat</strong>
-                                                <hr class="my-1">
-                                                <span id="detail_berat">0 km</span>
+                                                <strong>Rusak Berat</strong><hr class="my-1">
+                                                <span id="detail_berat">0 km</span><br>
+                                                <small id="detail_berat_persen">(0%)</small>
                                             </div>
                                         </div>
                                     </div>
@@ -200,13 +218,13 @@
         </div>
     </div>
 
-    <!-- Modal VIKOR -->
-    <div class="modal fade" id="vikorModal" tabindex="-1" aria-labelledby="vikorModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg">
+    <!-- MODAL VIKOR -->
+    <div class="modal fade" id="vikorModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
             <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="vikorModalLabel">
-                        <i class="bi bi-calculator me-2"></i>Perhitungan Perangkingan VIKOR
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">
+                        <i class="bi bi-calculator me-2"></i>Perhitungan VIKOR
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
@@ -217,49 +235,48 @@
                     </div>
 
                     <div class="row mb-4">
-                        <div class="col-md-6">
-                            <div class="card">
+                        <!-- Kriteria -->
+                        <div class="col-md-4">
+                            <div class="card h-100">
                                 <div class="card-header bg-primary text-white">
-                                    <h6 class="mb-0">Parameter Kriteria</h6>
+                                    <h6 class="mb-0">Kriteria</h6>
                                 </div>
-                                <div class="card-body">
-                                    <table class="table table-sm">
-                                        <thead>
-                                            <tr>
-                                                <th>Kriteria</th>
-                                                <th>Bobot</th>
-                                                <th>Tipe</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr>
-                                                <td>Tingkat Kerusakan</td>
-                                                <td>0.35</td>
-                                                <td><span class="badge bg-danger">Cost</span></td>
-                                            </tr>
-                                            <tr>
-                                                <td>LHR</td>
-                                                <td>0.25</td>
-                                                <td><span class="badge bg-success">Benefit</span></td>
-                                            </tr>
-                                            <tr>
-                                                <td>Panjang Kerusakan</td>
-                                                <td>0.20</td>
-                                                <td><span class="badge bg-danger">Cost</span></td>
-                                            </tr>
-                                            <tr>
-                                                <td>Jenis Perkerasan</td>
-                                                <td>0.20</td>
-                                                <td><span class="badge bg-danger">Cost</span></td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
+                                <div class="card-body" id="kriteria-list" style="max-height: 300px; overflow-y: auto;">
+                                    <p class="text-muted text-center">Memuat data...</p>
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-6">
-                            <div class="card">
+
+                        <!-- Subkriteria Perkerasan -->
+                        <div class="col-md-4">
+                            <div class="card h-100">
                                 <div class="card-header bg-success text-white">
+                                    <h6 class="mb-0">Subkriteria Perkerasan</h6>
+                                </div>
+                                <div class="card-body" id="subperkerasan-list" style="max-height: 300px; overflow-y: auto;">
+                                    <p class="text-muted text-center">Memuat data...</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Subkriteria Kondisi -->
+                        <div class="col-md-4">
+                            <div class="card h-100">
+                                <div class="card-header bg-info text-white">
+                                    <h6 class="mb-0">Subkriteria Kondisi</h6>
+                                </div>
+                                <div class="card-body" id="subkondisi-list" style="max-height: 300px; overflow-y: auto;">
+                                    <p class="text-muted text-center">Memuat data...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Jalan yang dipilih -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header bg-secondary text-white">
                                     <h6 class="mb-0">Jalan yang Dipilih</h6>
                                 </div>
                                 <div class="card-body">
@@ -271,11 +288,16 @@
                         </div>
                     </div>
 
-                    <div class="text-center">
-                        <button type="button" class="btn btn-primary btn-lg" id="btnProsesVikor">
-                            <i class="bi bi-play-circle me-2"></i>Mulai Perhitungan
-                        </button>
-                    </div>
+                    <!-- FORM VIKOR -->
+                    <form id="formVikor" action="{{ route('admin.hitungVikor') }}" method="POST">
+                        @csrf
+                        <div id="selectedJalanInputs"></div>
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-primary btn-lg" id="btnProsesVikor">
+                                <i class="bi bi-play-circle me-2"></i>Mulai Perhitungan
+                            </button>
+                        </div>
+                    </form>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
@@ -283,330 +305,285 @@
             </div>
         </div>
     </div>
-
-    <!-- MODAL EDIT (LENGKAP) -->
-    <div class="modal fade" id="editJalanModal" tabindex="-1" aria-labelledby="editJalanModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-header bg-warning">
-                    <h5 class="modal-title" id="editJalanModalLabel">
-                        <i class="bi bi-pencil-square me-2"></i>Edit Jalan
-                    </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <form id="formEditJalan" method="POST">
-                    @csrf
-                    @method('PUT')
-                    <div class="modal-body">
-                        <input type="hidden" id="edit_id" name="id">
-                        <div class="row">
-                            <div class="col-md-6">
-                                <h6 class="bg-light p-2 rounded">Informasi Umum</h6>
-                                <div class="mb-3">
-                                    <label for="edit_nama" class="form-label">Nama Jalan <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control" id="edit_nama" name="Nama_Ruas" required>
-                                </div>
-                                <div class="mb-3">
-                                    <label for="edit_kecamatan" class="form-label">Kecamatan <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control" id="edit_kecamatan" name="Kecamatan" required>
-                                </div>
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <label for="edit_panjang" class="form-label">Panjang (km) <span class="text-danger">*</span></label>
-                                        <input type="number" step="0.01" class="form-control" id="edit_panjang" name="Panjang_ruas" required>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label for="edit_lebar" class="form-label">Lebar (m) <span class="text-danger">*</span></label>
-                                        <input type="number" step="0.01" class="form-control" id="edit_lebar" name="Lebar_ruas" required>
-                                    </div>
-                                </div>
-                                <div class="row mt-3">
-                                    <div class="col-md-6">
-                                        <label for="edit_lhr" class="form-label">LHR (kendaraan/hari)</label>
-                                        <input type="number" class="form-control" id="edit_lhr" name="lhr" value="0">
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label for="edit_akses" class="form-label">Akses</label>
-                                        <select class="form-select" id="edit_akses" name="akses">
-                                            <option value="">Pilih Akses</option>
-                                            <option value="Kabupaten">Kabupaten</option>
-                                            <option value="Provinsi/Kabupaten">Provinsi/Kabupaten</option>
-                                            <option value="Nasional/Provinsi/Kabupaten">Nasional/Provinsi/Kabupaten</option>
-                                        </select>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            <div class="col-md-6">
-                                <h6 class="bg-light p-2 rounded">Jenis Perkerasan (km)</h6>
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <label for="edit_hotmix" class="form-label">Hotmix</label>
-                                        <input type="number" step="0.01" class="form-control" id="edit_hotmix" name="Hotmix" value="0">
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label for="edit_lapen" class="form-label">Lapen</label>
-                                        <input type="number" step="0.01" class="form-control" id="edit_lapen" name="Lapen" value="0">
-                                    </div>
-                                    <div class="col-md-6 mt-2">
-                                        <label for="edit_beton" class="form-label">Beton</label>
-                                        <input type="number" step="0.01" class="form-control" id="edit_beton" name="Beton" value="0">
-                                    </div>
-                                    <div class="col-md-6 mt-2">
-                                        <label for="edit_telford" class="form-label">Telford</label>
-                                        <input type="number" step="0.01" class="form-control" id="edit_telford" name="Telford" value="0">
-                                    </div>
-                                    <div class="col-md-6 mt-2">
-                                        <label for="edit_tanah" class="form-label">Tanah</label>
-                                        <input type="number" step="0.01" class="form-control" id="edit_tanah" name="Tanah" value="0">
-                                    </div>
-                                </div>
-                                
-                                <h6 class="bg-light p-2 rounded mt-3">Kondisi Jalan (km)</h6>
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <label for="edit_baik" class="form-label">Baik</label>
-                                        <input type="number" step="0.01" class="form-control" id="edit_baik" name="baik_km" value="0">
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label for="edit_sedang" class="form-label">Sedang</label>
-                                        <input type="number" step="0.01" class="form-control" id="edit_sedang" name="sedang_km" value="0">
-                                    </div>
-                                    <div class="col-md-6 mt-2">
-                                        <label for="edit_ringan" class="form-label">Rusak Ringan</label>
-                                        <input type="number" step="0.01" class="form-control" id="edit_ringan" name="rusak_ringan_km" value="0">
-                                    </div>
-                                    <div class="col-md-6 mt-2">
-                                        <label for="edit_berat" class="form-label">Rusak Berat</label>
-                                        <input type="number" step="0.01" class="form-control" id="edit_berat" name="rusak_berat_km" value="0">
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                        <button type="submit" class="btn btn-warning">
-                            <i class="bi bi-save me-1"></i>Update
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL HAPUS -->
-    <div class="modal fade" id="hapusJalanModal" tabindex="-1" aria-labelledby="hapusJalanModalLabel" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header bg-danger text-white">
-                    <h5 class="modal-title" id="hapusJalanModalLabel">
-                        <i class="bi bi-exclamation-triangle me-2"></i>Konfirmasi Hapus
-                    </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body text-center">
-                    <i class="bi bi-trash text-danger fs-1 mb-3 d-block"></i>
-                    <p>Apakah Anda yakin ingin menghapus jalan:</p>
-                    <p class="fw-bold" id="hapus_nama">-</p>
-                    <p class="text-muted small">Data yang dihapus tidak dapat dikembalikan!</p>
-                </div>
-                <div class="modal-footer justify-content-center">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <form id="formHapusJalan" method="POST">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="btn btn-danger">
-                            <i class="bi bi-trash me-1"></i>Ya, Hapus
-                        </button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
 @endsection
 
+@push('scripts')
 <script>
-// FUNGSI GLOBAL untuk mengisi modal
-function isiDetail(nama, kecamatan, panjang, lebar, hotmix, lapen, beton, telford, tanah, baik, sedang, ringan, berat, lhr, akses) {
-    // Fungsi untuk meng-handle nilai yang undefined atau null
-    const safeValue = (val, defaultValue = '-') => {
-        return (val !== undefined && val !== null && val !== '') ? val : defaultValue;
+    // Data dari controller (kriteria & subkriteria)
+    var kriteriaData = @json($kriteria ?? []);
+    var subPerkerasanData = @json($subPerkerasan ?? []);
+    var subKondisiData = @json($subKondisi ?? []);
+
+    // ===== FUNGSI DETAIL dengan PERSENTASE =====
+    function isiDetail(nama, kecamatan, panjang, lebar, hotmix, lapen, beton, telford, tanah, baik, sedang, ringan, berat, lhr, akses) {
+        const safeValue = (val, defaultValue = '-') => (val !== undefined && val !== null && val !== '') ? val : defaultValue;
+        const safeNumber = (val, defaultValue = '0') => (val !== undefined && val !== null && val !== '') ? val : defaultValue;
+        
+        // Parse sebagai float untuk perhitungan
+        const panjangFloat = parseFloat(panjang) || 0;
+        const baikFloat = parseFloat(baik) || 0;
+        const sedangFloat = parseFloat(sedang) || 0;
+        const ringanFloat = parseFloat(ringan) || 0;
+        const beratFloat = parseFloat(berat) || 0;
+
+        document.getElementById('detail_nama').innerText = safeValue(nama);
+        document.getElementById('detail_kecamatan').innerText = safeValue(kecamatan);
+        document.getElementById('detail_panjang').innerText = panjangFloat.toFixed(2) + ' km';
+        document.getElementById('detail_lebar').innerText = (parseFloat(safeNumber(lebar)) || 0).toFixed(2) + ' m';
+        document.getElementById('detail_lhr').innerText = lhr ? parseInt(lhr).toLocaleString('id-ID') + ' kendaraan/hari' : '0 kendaraan/hari';
+        document.getElementById('detail_akses').innerText = safeValue(akses);
+        
+        document.getElementById('detail_hotmix').innerText = (parseFloat(safeNumber(hotmix)) || 0).toFixed(2) + ' km';
+        document.getElementById('detail_lapen').innerText = (parseFloat(safeNumber(lapen)) || 0).toFixed(2) + ' km';
+        document.getElementById('detail_beton').innerText = (parseFloat(safeNumber(beton)) || 0).toFixed(2) + ' km';
+        document.getElementById('detail_telford').innerText = (parseFloat(safeNumber(telford)) || 0).toFixed(2) + ' km';
+        document.getElementById('detail_tanah').innerText = (parseFloat(safeNumber(tanah)) || 0).toFixed(2) + ' km';
+        
+        // Tampilkan nilai km
+        document.getElementById('detail_baik').innerText = baikFloat.toFixed(2) + ' km';
+        document.getElementById('detail_sedang').innerText = sedangFloat.toFixed(2) + ' km';
+        document.getElementById('detail_ringan').innerText = ringanFloat.toFixed(2) + ' km';
+        document.getElementById('detail_berat').innerText = beratFloat.toFixed(2) + ' km';
+
+        // Hitung dan tampilkan persentase
+        if (panjangFloat > 0) {
+            document.getElementById('detail_baik_persen').innerText = '(' + ((baikFloat / panjangFloat) * 100).toFixed(1) + '%)';
+            document.getElementById('detail_sedang_persen').innerText = '(' + ((sedangFloat / panjangFloat) * 100).toFixed(1) + '%)';
+            document.getElementById('detail_ringan_persen').innerText = '(' + ((ringanFloat / panjangFloat) * 100).toFixed(1) + '%)';
+            document.getElementById('detail_berat_persen').innerText = '(' + ((beratFloat / panjangFloat) * 100).toFixed(1) + '%)';
+        } else {
+            document.getElementById('detail_baik_persen').innerText = '(0%)';
+            document.getElementById('detail_sedang_persen').innerText = '(0%)';
+            document.getElementById('detail_ringan_persen').innerText = '(0%)';
+            document.getElementById('detail_berat_persen').innerText = '(0%)';
+        }
+    }
+
+    // ===== FUNGSI PENCARIAN (telah dimodifikasi agar memanggil filterTable) =====
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('searchJalan');
+        if (searchInput) {
+            searchInput.addEventListener('keyup', function() {
+                filterTable(); // panggil filterTable, bukan fungsi inline
+            });
+        }
+    });
+
+    // ===== FUNGSI FILTER BERDASARKAN KONDISI JALAN =====
+let currentFilter = 'all';
+
+function filterTable() {
+    const searchValue = document.getElementById('searchJalan')?.value.toLowerCase() || '';
+    const rows = document.querySelectorAll('tbody tr');
+    rows.forEach(row => {
+        if (row.querySelector('td[colspan]')) return;
+
+        const sedang = parseFloat(row.dataset.sedang) || 0;
+        const ringan = parseFloat(row.dataset.ringan) || 0;
+        const berat = parseFloat(row.dataset.berat) || 0;
+
+        let showByCondition = true;
+        if (currentFilter === 'sedang') {
+            showByCondition = sedang > 0;
+        } else if (currentFilter === 'ringan') {
+            showByCondition = ringan > 0;
+        } else if (currentFilter === 'berat') {
+            showByCondition = berat > 0;
+        }
+
+        const nama = row.cells[2]?.textContent.toLowerCase() || '';
+        const kecamatan = row.cells[3]?.textContent.toLowerCase() || '';
+        const showBySearch = nama.includes(searchValue) || kecamatan.includes(searchValue);
+
+        row.style.display = showByCondition && showBySearch ? '' : 'none';
+    });
+
+    // Perbarui status checkbox "Select All" setelah filter
+    updateSelectAll();
+}
+
+
+// Update label tombol filter
+function updateFilterLabel(filter) {
+    const labels = {
+        'all': 'Semua',
+        'sedang': 'Sedang',
+        'ringan': 'Rusak Ringan',
+        'berat': 'Rusak Berat'
     };
-    
-    const safeNumber = (val, defaultValue = '0') => {
-        return (val !== undefined && val !== null && val !== '') ? val : defaultValue;
-    };
-    
-    document.getElementById('detail_nama').innerText = safeValue(nama);
-    document.getElementById('detail_kecamatan').innerText = safeValue(kecamatan);
-    document.getElementById('detail_panjang').innerText = (parseFloat(safeNumber(panjang)) || 0).toFixed(2) + ' km';
-    document.getElementById('detail_lebar').innerText = (parseFloat(safeNumber(lebar)) || 0).toFixed(2) + ' m';
-    document.getElementById('detail_lhr').innerText = lhr ? parseInt(lhr).toLocaleString('id-ID') + ' kendaraan/hari' : '0 kendaraan/hari';
-    document.getElementById('detail_akses').innerText = safeValue(akses);
-    
-    document.getElementById('detail_hotmix').innerText = (parseFloat(safeNumber(hotmix)) || 0).toFixed(2) + ' km';
-    document.getElementById('detail_lapen').innerText = (parseFloat(safeNumber(lapen)) || 0).toFixed(2) + ' km';
-    document.getElementById('detail_beton').innerText = (parseFloat(safeNumber(beton)) || 0).toFixed(2) + ' km';
-    document.getElementById('detail_telford').innerText = (parseFloat(safeNumber(telford)) || 0).toFixed(2) + ' km';
-    document.getElementById('detail_tanah').innerText = (parseFloat(safeNumber(tanah)) || 0).toFixed(2) + ' km';
-    
-    document.getElementById('detail_baik').innerText = (parseFloat(safeNumber(baik)) || 0).toFixed(2) + ' km';
-    document.getElementById('detail_sedang').innerText = (parseFloat(safeNumber(sedang)) || 0).toFixed(2) + ' km';
-    document.getElementById('detail_ringan').innerText = (parseFloat(safeNumber(ringan)) || 0).toFixed(2) + ' km';
-    document.getElementById('detail_berat').innerText = (parseFloat(safeNumber(berat)) || 0).toFixed(2) + ' km';
+    document.getElementById('filterLabel').innerText = labels[filter] || 'Semua';
 }
 
-function isiEdit(id) {
-    fetch('/admin/jalan/get/' + id)
-        .then(res => res.json())
-        .then(result => {
-            if(result.success) {
-                const data = result.data;
-                document.getElementById('edit_id').value = data.id;
-                document.getElementById('edit_nama').value = data.Nama_Ruas;
-                document.getElementById('edit_kecamatan').value = data.Kecamatan;
-                document.getElementById('edit_panjang').value = data.Panjang_ruas;
-                document.getElementById('edit_lebar').value = data.Lebar_ruas;
-                document.getElementById('edit_hotmix').value = data.Hotmix;
-                document.getElementById('edit_lapen').value = data.Lapen;
-                document.getElementById('edit_beton').value = data.Beton;
-                document.getElementById('edit_telford').value = data.Telford;
-                document.getElementById('edit_tanah').value = data.Tanah;
-                document.getElementById('edit_baik').value = data.baik_km;
-                document.getElementById('edit_sedang').value = data.sedang_km;
-                document.getElementById('edit_ringan').value = data.rusak_ringan_km;
-                document.getElementById('edit_berat').value = data.rusak_berat_km;
-                document.getElementById('edit_lhr').value = data.lhr;
-                document.getElementById('edit_akses').value = data.akses;
-                document.getElementById('formEditJalan').action = '/admin/jalan/update/' + id;
-            }
-        });
+// Fungsi untuk memperbarui status checkbox "Select All"
+function updateSelectAll() {
+    const selectAll = document.getElementById('selectAll');
+    if (!selectAll) return;
+    const visible = Array.from(document.querySelectorAll('.select-jalan')).filter(cb => {
+        const row = cb.closest('tr');
+        return row && row.style.display !== 'none';
+    });
+    const checkedVisible = visible.filter(cb => cb.checked);
+    selectAll.checked = visible.length > 0 && checkedVisible.length === visible.length;
 }
+// Event listener untuk dropdown filter
+document.querySelectorAll('.filter-option').forEach(item => {
+    item.addEventListener('click', function(e) {
+        e.preventDefault();
+        // Hapus class active dari semua item
+        document.querySelectorAll('.filter-option').forEach(opt => opt.classList.remove('active'));
+        // Tambah class active ke item yang dipilih
+        this.classList.add('active');
+        // Ambil filter value
+        currentFilter = this.dataset.filter;
+        // Update label tombol
+        updateFilterLabel(currentFilter);
+        // Filter tabel
+        filterTable();
+    });
+});
 
-function isiHapus(id, nama) {
-    document.getElementById('hapus_nama').innerText = nama;
-    document.getElementById('formHapusJalan').action = '/admin/jalan/hapus/' + id;
-}
-
-// Search function
+// Event listener pencarian (tetap sama, panggil filterTable)
 document.addEventListener('DOMContentLoaded', function() {
     const searchInput = document.getElementById('searchJalan');
     if (searchInput) {
-        searchInput.addEventListener('keyup', function() {
-            const searchValue = this.value.toLowerCase();
-            const rows = document.querySelectorAll('tbody tr');
-            
-            rows.forEach(row => {
-                if (row.querySelector('td[colspan]')) return;
-                
-                const nama = row.cells[2]?.textContent.toLowerCase() || '';
-                const kecamatan = row.cells[3]?.textContent.toLowerCase() || '';
-                
-                row.style.display = (nama.includes(searchValue) || kecamatan.includes(searchValue)) ? '' : 'none';
-            });
-            
-            // Update select all status setelah search
-            updateSelectAll();
-        });
+        searchInput.addEventListener('keyup', filterTable);
     }
 });
+    // ===== FUNGSI UNTUK VIKOR =====
+    function populateKriteria() {
+        let html = '<table class="table table-sm table-bordered"><thead><tr><th>Kode</th><th>Nama</th><th>Jenis</th><th>Bobot</th></tr></thead><tbody>';
+        kriteriaData.forEach(k => {
+            html += `<tr>
+                <td>${k.kode_kriteria || ''}</td>
+                <td>${k.nama_kriteria || ''}</td>
+                <td><span class="badge ${k.jenis_kriteria === 'benefit' ? 'bg-success' : 'bg-warning'}">${k.jenis_kriteria || ''}</span></td>
+                <td>${parseFloat(k.bobot).toFixed(2)}</td>
+            </tr>`;
+        });
+        html += '</tbody></table>';
+        document.getElementById('kriteria-list').innerHTML = html;
+    }
 
-// ========== VIKOR Modal Functionality ==========
-document.addEventListener('DOMContentLoaded', function() {
-    const btnHitungVikor = document.getElementById('btnHitungVikorHeader');
+    function populateSubPerkerasan() {
+        let html = '<table class="table table-sm table-bordered"><thead><tr><th>Nama Subkriteria</th><th>Bobot</th></tr></thead><tbody>';
+        subPerkerasanData.forEach(s => {
+            html += `<tr>
+                <td>${s.Kriteria || ''}</td>
+                <td>${parseFloat(s.bobot).toFixed(2)}</td>
+            </tr>`;
+        });
+        html += '</tbody></table>';
+        document.getElementById('subperkerasan-list').innerHTML = html;
+    }
+
+    function populateSubKondisi() {
+        let html = '<table class="table table-sm table-bordered"><thead><tr><th>Nama Subkriteria</th><th>Bobot</th></tr></thead><tbody>';
+        subKondisiData.forEach(s => {
+            html += `<tr>
+                <td>${s.kriteria || ''}</td>
+                <td>${parseFloat(s.bobot).toFixed(2)}</td>
+            </tr>`;
+        });
+        html += '</tbody></table>';
+        document.getElementById('subkondisi-list').innerHTML = html;
+    }
+
+    // Event Listener untuk tombol Hitung VIKOR
+    document.addEventListener('DOMContentLoaded', function() {
+const btnHitung = document.getElementById('btnHitungVikorHeader');
     const vikorModal = new bootstrap.Modal(document.getElementById('vikorModal'));
     const selectedJalanList = document.getElementById('selectedJalanList');
-    const btnProsesVikor = document.getElementById('btnProsesVikor');
-    const selectAllCheckbox = document.getElementById('selectAll');
-    
-    // Buka modal VIKOR dan tampilkan jalan yang dipilih
-    if (btnHitungVikor) {
-        btnHitungVikor.addEventListener('click', function(e) {
+    const btnProses = document.getElementById('btnProsesVikor');
+    const selectAll = document.getElementById('selectAll');
+    const inputContainer = document.getElementById('selectedJalanInputs'); // pindah ke sini
+
+    if (btnHitung) {
+        btnHitung.addEventListener('click', function(e) {
             e.preventDefault();
-            
-            // Kumpulkan semua checkbox yang dicentang (hanya yang visible)
-            const selectedCheckboxes = Array.from(document.querySelectorAll('.select-jalan:checked')).filter(cb => {
-                // Pastikan barisnya visible (tidak disembunyikan oleh search)
+
+            // Ambil checkbox yang tercentang dan terlihat
+            const selected = Array.from(document.querySelectorAll('.select-jalan:checked')).filter(cb => {
                 const row = cb.closest('tr');
                 return row && row.style.display !== 'none';
             });
-            
-            if (selectedCheckboxes.length === 0) {
-                alert('Pilih minimal satu jalan terlebih dahulu!');
+
+            if (selected.length === 0) {
+                alert('Pilih minimal satu jalan!');
                 return;
             }
-            
-            // Kosongkan list sebelumnya
+
+            // Isi data kriteria & subkriteria
+            populateKriteria();
+            populateSubPerkerasan();
+            populateSubKondisi();
+
+            // Tampilkan daftar jalan yang dipilih
             selectedJalanList.innerHTML = '';
-            
-            // Tampilkan data jalan yang dipilih
-            selectedCheckboxes.forEach(cb => {
+            selected.forEach(cb => {
                 const nama = cb.dataset.nama;
                 const kecamatan = cb.dataset.kecamatan;
                 const div = document.createElement('div');
                 div.className = 'd-flex justify-content-between align-items-center mb-2 p-2 border-bottom';
-                div.innerHTML = `
-                    <span>${nama}</span>
-                    <span class="badge bg-secondary">${kecamatan}</span>
-                `;
+                div.innerHTML = `<span>${nama}</span><span class="badge bg-secondary">${kecamatan}</span>`;
                 selectedJalanList.appendChild(div);
             });
-            
-            // Jika tidak ada list (misalnya error), tampilkan pesan default
-            if (selectedJalanList.children.length === 0) {
-                selectedJalanList.innerHTML = '<p class="text-muted text-center mb-0">Pilih jalan terlebih dahulu</p>';
-            }
-            
+
+            // Kosongkan container input
+            inputContainer.innerHTML = '';
+
+            // Buat input hidden untuk setiap jalan yang dipilih
+            selected.forEach(cb => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'jalan_ids[]';
+                input.value = cb.value;
+                inputContainer.appendChild(input);
+            });
+
+            // Tambahkan input hidden untuk filter
+            let filterInput = document.createElement('input');
+            filterInput.type = 'hidden';
+            filterInput.name = 'filter_kondisi';
+            filterInput.value = currentFilter; // 'all', 'sedang', 'ringan', 'berat'
+            inputContainer.appendChild(filterInput);
+
             // Tampilkan modal
             vikorModal.show();
         });
     }
-    
-    // Tombol proses perhitungan (sementara hanya alert)
-    if (btnProsesVikor) {
-        btnProsesVikor.addEventListener('click', function() {
-            const selectedCount = document.querySelectorAll('#selectedJalanList .d-flex').length;
-            if (selectedCount === 0) {
-                alert('Tidak ada jalan yang dipilih untuk dihitung.');
-                return;
-            }
-            alert(`Perhitungan VIKOR akan diproses untuk ${selectedCount} jalan yang dipilih.\n\nFitur perhitungan sedang dalam pengembangan.`);
-            // Di sini nanti bisa kirim data ke server via AJAX
+
+
+        // Validasi sebelum submit form
+        if (btnProses) {
+            btnProses.addEventListener('click', function(e) {
+                const count = document.querySelectorAll('#selectedJalanList .d-flex').length;
+                if (count === 0) {
+                    e.preventDefault();
+                    alert('Tidak ada jalan yang dipilih.');
+                }
+                // Jika lolos, form akan submit normal
+            });
+        }
+
+        // Select All
+        if (selectAll) {
+            selectAll.addEventListener('change', function() {
+                const visible = Array.from(document.querySelectorAll('.select-jalan')).filter(cb => {
+                    const row = cb.closest('tr');
+                    return row && row.style.display !== 'none';
+                });
+                visible.forEach(cb => cb.checked = selectAll.checked);
+            });
+        }
+
+       
+
+        document.querySelectorAll('.select-jalan').forEach(cb => {
+            cb.addEventListener('change', updateSelectAll);
         });
-    }
-    
-    // Update select all checkbox jika ada perubahan
-    document.querySelectorAll('.select-jalan').forEach(cb => {
-        cb.addEventListener('change', function() {
-            updateSelectAll();
-        });
+
+        // Initial call
+        setTimeout(updateSelectAll, 100);
     });
-    
-    function updateSelectAll() {
-        if (!selectAllCheckbox) return;
-        const visibleCheckboxes = Array.from(document.querySelectorAll('.select-jalan')).filter(cb => {
-            const row = cb.closest('tr');
-            return row && row.style.display !== 'none';
-        });
-        const checkedVisible = visibleCheckboxes.filter(cb => cb.checked);
-        selectAllCheckbox.checked = visibleCheckboxes.length > 0 && checkedVisible.length === visibleCheckboxes.length;
-    }
-    
-    // Select all functionality
-    if (selectAllCheckbox) {
-        selectAllCheckbox.addEventListener('change', function() {
-            const visibleCheckboxes = Array.from(document.querySelectorAll('.select-jalan')).filter(cb => {
-                const row = cb.closest('tr');
-                return row && row.style.display !== 'none';
-            });
-            visibleCheckboxes.forEach(cb => {
-                cb.checked = selectAllCheckbox.checked;
-            });
-        });
-    }
-    
-    // Panggil updateSelectAll saat pertama kali load
-    setTimeout(updateSelectAll, 100);
-});
 </script>
+@endpush

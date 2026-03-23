@@ -7,7 +7,8 @@ use Carbon\Carbon;
 use App\Models\Kriteria; 
 use App\Models\RuasJalan;
 use Illuminate\Support\Facades\DB;
-
+use App\Models\Laporan;
+use App\Models\User;
 class AdminController extends Controller
 
 
@@ -16,9 +17,15 @@ class AdminController extends Controller
 {
     // Total laporan dari tabel 'laporans'
     $totalLaporan = DB::table('laporans')->count();
-
+    $laporanPerBulan = Laporan::selectRaw('DATE_FORMAT(created_at, "%Y-%m") as bulan, count(*) as jumlah')
+    ->groupBy('bulan')
+    ->orderBy('bulan', 'desc')
+    ->limit(12)
+    ->get();
     // Menghitung jumlah pengguna online (aktif dalam 5 menit terakhir)
-    $onlineUsers = DB::table('users')->where('last_activity', '>=', now()->subMinutes(5))->count();
+    $onlineUsers = User::where('role', 'kepala_desa')
+    ->where('last_activity', '>=', now()->subMinutes(5))
+    ->count();
 
     // Laporan bulan ini (asumsi kolom created_at, jika pakai tanggal_laporan sesuaikan)
     $laporanBulanIni = DB::table('laporans')
@@ -27,8 +34,7 @@ class AdminController extends Controller
                         ->count();
 
     // Total user terdaftar
-    $totalUser = DB::table('users')->count();
-
+    $totalUser =User::where('role', 'kepala_desa')->count();
     // Total desa aktif (berdasarkan kepala desa aktif)
     $totalDesaAktif = DB::table('users')
                         ->where('role', 'kepala_desa')
@@ -68,7 +74,9 @@ class AdminController extends Controller
         'totalDesaAktif',
         'totalDesa',
         'statusCount',
-        'totalKadesAktif'
+        'totalKadesAktif',
+        'laporanPerBulan'
+
     ));
 }
     public function kelolaLaporan()
@@ -85,10 +93,10 @@ class AdminController extends Controller
     return view('admin.kelolaLaporan', compact('laporan'));
 }
    
-//   public function hasilPerhitungan()
-//     {
-//         return view('admin.hasilPerhitungan');
-//     }
+  public function hasilPerhitungan()
+    {
+        return view('admin.hasilPerhitungan');
+    }
 
    
     /**

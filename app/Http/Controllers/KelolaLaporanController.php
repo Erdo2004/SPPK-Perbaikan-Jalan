@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Log;
 
 class kelolaLaporanController extends Controller
 {
+
     /**
      * Display a listing of the resource.
      */
@@ -40,12 +41,17 @@ class kelolaLaporanController extends Controller
         if ($request->filled('jenis_kerusakan')) {
             $query->where('jenis_kerusakan', $request->jenis_kerusakan);
         }
-        
+        // Filter berdasarkan bulan (dari grafik)
+        if ($request->filled('bulan')) {
+            $bulan = $request->bulan; // format: YYYY-MM
+            $query->whereYear('created_at', substr($bulan, 0, 4))
+                ->whereMonth('created_at', substr($bulan, 5, 2));
+        }
         // Sorting
         $query->orderBy('created_at', 'desc');
         
       $laporan = $query->orderBy('created_at', 'desc')->paginate(10);
-$laporan->appends(request()->except('page'));
+    $laporan->appends(request()->except('page'));
         
         return view('admin.kelolaLaporan', compact('laporan'));
     }
@@ -100,13 +106,12 @@ $laporan->appends(request()->except('page'));
   public function show($id)
 {
     try {
-        $laporan = Laporan::with('user')->findOrFail($id);
         
-        return response()->json($laporan); // Langsung return object, tanpa wrapper
+        $laporan = Laporan::with('user')->findOrFail($id);
+        $laporan->foto_url = $laporan->foto ? asset('storage/' . $laporan->foto) : null;
+        return response()->json($laporan);
     } catch (\Exception $e) {
-        return response()->json([
-            'error' => 'Data tidak ditemukan'
-        ], 404);
+        return response()->json(['error' => 'Data tidak ditemukan'], 404);
     }
 }
 
