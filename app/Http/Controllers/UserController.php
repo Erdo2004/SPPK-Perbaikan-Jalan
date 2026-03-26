@@ -86,7 +86,7 @@ class UserController extends Controller
     // DASHBOARD - TAMBAHKAN METHOD INI
   public function dashboard()
 {
-    $user = Auth::user();
+     $user = Auth::user();
     
     // Ambil semua laporan milik user untuk statistik
     $laporan = Laporan::where('user_id', $user->id)

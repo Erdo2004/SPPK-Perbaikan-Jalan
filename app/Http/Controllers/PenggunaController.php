@@ -89,21 +89,26 @@ class PenggunaController extends Controller
     }
 
     // Hapus pengguna
-    public function hapusPengguna($id)
-    {
-        // Cek jika menghapus akun sendiri
-        if ($id == Auth::id()) {
-            return redirect()->route('admin.kelolaPengguna')->with('error', 'Tidak dapat menghapus akun sendiri');
-        }
-
-        $user = User::findOrFail($id);
-
-        // Cek apakah pengguna sedang online (aktivitas dalam 5 menit terakhir)
-        if ($user->last_activity && Carbon::parse($user->last_activity)->gt(now()->subMinutes(5))) {
-            return redirect()->route('admin.kelolaPengguna')->with('error', 'Tidak dapat menghapus pengguna yang sedang online.');
-        }
-
-        $user->delete();
-        return redirect()->route('admin.kelolaPengguna')->with('success', 'Pengguna berhasil dihapus');
+   public function hapusPengguna($id)
+{
+    // Cek jika menghapus akun sendiri
+    if ($id == Auth::id()) {
+        return redirect()->route('admin.kelolaPengguna')->with('error', 'Tidak dapat menghapus akun sendiri');
     }
+
+    $user = User::findOrFail($id);
+
+    // Cek apakah pengguna sedang online (aktivitas dalam 5 menit terakhir)
+    if ($user->last_activity && Carbon::parse($user->last_activity)->gt(now()->subMinutes(5))) {
+        return redirect()->route('admin.kelolaPengguna')->with('error', 'Tidak dapat menghapus pengguna yang sedang online.');
+    }
+
+    // Hapus semua laporan yang dimiliki pengguna
+    $user->laporans()->delete();
+
+    // Sekarang hapus pengguna
+    $user->delete();
+
+    return redirect()->route('admin.kelolaPengguna')->with('success', 'Pengguna berhasil dihapus');
+}
 }

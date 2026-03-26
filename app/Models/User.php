@@ -34,4 +34,9 @@ class User extends Authenticatable
             'last_login' => 'datetime',
         ];
     }
+    // Di model User.php
+public function laporans()
+{
+    return $this->hasMany(Laporan::class, 'user_id');
+}
 }

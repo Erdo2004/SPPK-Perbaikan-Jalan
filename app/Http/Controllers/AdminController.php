@@ -43,7 +43,7 @@ class AdminController extends Controller
                         ->count('desa');
 
     // Total semua desa (opsional: jika ada tabel desa master, gunakan itu. Jika tidak, gunakan distinct desa dari users)
-    $totalDesa = DB::table('users')->distinct('desa')->count('desa'); // atau DB::table('desas')->count();
+    $totalDesa =User::where('role', 'kepala_desa')->count(); // atau DB::table('desas')->count();
 
     // Hitung jumlah laporan per status
     $statusCountRaw = DB::table('laporans')
@@ -93,10 +93,10 @@ class AdminController extends Controller
     return view('admin.kelolaLaporan', compact('laporan'));
 }
    
-  public function hasilPerhitungan()
-    {
-        return view('admin.hasilPerhitungan');
-    }
+//   public function hasilPerhitungan()
+//     {
+//         return view('admin.hasilPerhitungan');
+//     }
 
    
     /**
