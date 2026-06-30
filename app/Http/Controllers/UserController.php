@@ -7,7 +7,9 @@ use App\Models\Laporan;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
+use App\Models\RuasJalan;
 class UserController extends Controller
+
 
 {
      public function index()
@@ -46,10 +48,12 @@ class UserController extends Controller
         ));
     }
     // Tampilkan form
-    public function createLaporan()
-    {
-        return view('KepalaDesa.buatLaporan');
-    }
+   public function createLaporan()
+{
+    $ruasJalan = RuasJalan::orderBy('Nama_Ruas', 'asc')->get();
+
+    return view('KepalaDesa.buatLaporan', compact('ruasJalan'));
+}
 
     // Simpan laporan ke database
     public function storeLaporan(Request $request)

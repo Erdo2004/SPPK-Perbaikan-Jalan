@@ -22,7 +22,7 @@ class VikorService
         // Ambil semua data kriteria
         $kriteria = Kriteria::all()->keyBy('kode_kriteria');
         
-        // Pastikan kriteria yang diperlukan ada (C1, C2, C3, C4)
+        // Kode Kriteria (C1, C2, C3, C4)
         $kodeKriteria = ['C1', 'C2', 'C3', 'C4'];
         foreach ($kodeKriteria as $kode) {
             if (!$kriteria->has($kode)) {
@@ -45,7 +45,7 @@ class VikorService
             'lhr'               => $kriteria->get('C4')->jenis_kriteria,
         ];
 
-        // Ambil semua subkriteria perkerasan
+        // mengambil semua subkriteria perkerasan
         $subPerkerasan = SubKriteriaPerkerasan::all()->keyBy(function($item) {
             return strtolower($item->Kriteria);
         });
@@ -59,7 +59,7 @@ class VikorService
             $bobotPerkerasan[$nama] = $subPerkerasan[$key]->bobot;
         }
 
-        // Ambil semua subkriteria kondisi
+        // mengambil semua subkriteria kondisi
         $subKondisi = SubKriteriaKondisi::all()->keyBy(function($item) {
             return strtolower($item->kriteria);
         });
@@ -248,6 +248,7 @@ class VikorService
                     'id'         => $item->alternatif_id,
                     'nama_jalan' => $item->alternatif->Nama_Ruas ?? 'Tidak Diketahui',
                     'skor_q'     => $item->nilai_preferensi,
+                
                     'peringkat'  => $item->peringkat,
                 ];
             }),

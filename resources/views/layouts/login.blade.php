@@ -334,7 +334,7 @@
             <!-- Footer Minimal -->
             <div class="footer">
                 <p class="footer-text">
-                    © 2024 Kementerian PUPR<br>
+                    © 2026 Kementerian PUPR<br>
                     Kabupaten Manggarai
                 </p>
             </div>

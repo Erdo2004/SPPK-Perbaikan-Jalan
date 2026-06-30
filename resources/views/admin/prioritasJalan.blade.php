@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Kelola Jalan')
-@section('page-title', 'Kelola Jalan')
+@section('title', 'Perhitungan SPPKJ')
+@section('page-title', 'Perhitungan SPPK')
 
 @section('content')
 <style>
@@ -24,7 +24,7 @@
 </style>
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <p class="text-muted mb-0">Kelola data jalan di kabupaten</p>
+            <p class="text-muted mb-0">Perhitungan Prioritas Jalan menggunakan Metode VIKOR</p>
         </div>
         <button class="btn btn-primary" id="btnHitungVikorHeader">
             <i class="bi bi-calculator me-2"></i>Hitung VIKOR

@@ -13,7 +13,24 @@ use App\Http\Controllers\KelolaLaporanController;
 use App\Http\Controllers\PrioritasController;
 use App\Http\Controllers\KelolaJalanController;
 use App\Models\User;
+use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\Auth\ResetPasswordController;
 
+// Form input email
+Route::get('/forgot-password', [ForgotPasswordController::class, 'showLinkRequestForm'])
+    ->name('password.request');
+
+// Kirim email reset
+Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail'])
+    ->name('password.email');
+
+// Form reset password
+Route::get('/reset-password/{token}', [ResetPasswordController::class, 'showResetForm'])
+    ->name('password.reset');
+
+// Simpan password baru
+Route::post('/reset-password', [ResetPasswordController::class, 'reset'])
+    ->name('password.update');
 /*
 |--------------------------------------------------------------------------
 | LOGIN & LOGOUT
@@ -90,6 +107,7 @@ Route::prefix('kepala-desa')->name('KepalaDesa.')->middleware(['auth'])->group(f
     Route::post('/laporan/update/{id}', [UserController::class, 'updateLaporan'])->name('laporan.update');
     Route::delete('/laporan/hapus/{id}', [UserController::class, 'hapusLaporan'])->name('laporan.hapus');
     Route::get('/laporan/download/{id}', [UserController::class, 'downloadBukti'])->name('laporan.download');
+  
 
 });
 

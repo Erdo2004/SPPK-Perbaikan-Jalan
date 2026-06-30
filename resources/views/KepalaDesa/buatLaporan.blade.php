@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
     <style>
         :root {
             --pupr-blue: #005BBB;
@@ -406,6 +406,7 @@
                 font-size: 1.5rem;
             }
         }
+        
     </style>
 </head>
 <body>
@@ -537,14 +538,18 @@
                         </h3>
                         
                         <div class="row g-3">
-                            <div class="col-12">
-                                <label for="nama_jalan" class="form-label">
-                                    <i class="bi bi-signpost"></i>
-                                    Nama Jalan
-                                    <span class="required">*</span>
-                                </label>
-                                <input type="text" name="nama_jalan" id="nama_jalan" class="form-control" placeholder="Contoh: Jalan Poros Wae Rana - Compang Congkar" required>
-                            </div>
+                            <select name="ruas_jalan_id" 
+        id="ruas_jalan_id" 
+        class="form-select text-dark" 
+        required>
+    <option value="">-- Pilih Ruas Jalan --</option>
+
+    @foreach($ruasJalan as $jalan)
+        <option value="{{ $jalan->id }}">
+            {{ $jalan->Nama_Ruas }}
+        </option>
+    @endforeach
+</select>
 
                             <div class="col-md-6">
                                 <label for="panjang" class="form-label">
@@ -737,8 +742,10 @@
 
         // Real-time preview update
         function updatePreview() {
-            document.getElementById('previewNamaJalan').textContent = 
-                document.getElementById('nama_jalan').value || '-';
+            const ruasJalanSelect = document.getElementById('ruas_jalan_id');
+
+            document.getElementById('previewNamaJalan').textContent =
+                ruasJalanSelect.options[ruasJalanSelect.selectedIndex]?.text || '-';
             
             document.getElementById('previewPanjang').textContent = 
                 document.getElementById('panjang').value || '-';
@@ -756,7 +763,7 @@
         }
 
         // Add event listeners for real-time preview
-        document.getElementById('nama_jalan').addEventListener('input', updatePreview);
+        document.getElementById('ruas_jalan_id').addEventListener('change', updatePreview);
         document.getElementById('panjang').addEventListener('input', updatePreview);
         document.getElementById('lhr').addEventListener('input', updatePreview);
         document.getElementById('jenis_kerusakan').addEventListener('change', updatePreview);
@@ -781,6 +788,15 @@
 
         // Initialize preview
         updatePreview();
+
+        $(document).ready(function() {
+    $('#ruas_jalan_id').select2({
+        placeholder: 'Ketik nama jalan...',
+        allowClear: true,
+        width: '100%'
+    });
+});
     </script>
+    
 </body>
 </html>

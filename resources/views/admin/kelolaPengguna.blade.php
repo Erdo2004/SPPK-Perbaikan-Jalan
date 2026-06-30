@@ -272,13 +272,7 @@
                             <label class="form-label">Desa</label>
                             <input type="text" class="form-control" id="edit_desa" name="desa">
                         </div>
-                        <div class="col-md-4">
-                            <label class="form-label">Status</label>
-                            <select class="form-control" id="edit_status" name="status" required>
-                                <option value="Aktif">Aktif</option>
-                                <option value="Tidak Aktif">Tidak Aktif</option>
-                            </select>
-                        </div>
+                        
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -342,10 +336,7 @@
                         <div class="col-4 text-muted">Desa</div>
                         <div class="col-8" id="detail_desa">-</div>
                     </div>
-                    <div class="row mb-2">
-                        <div class="col-4 text-muted">Status</div>
-                        <div class="col-8" id="detail_status_badge"></div>
-                    </div>
+                   
                     <div class="row mb-2">
                         <div class="col-4 text-muted">Telepon</div>
                         <div class="col-8" id="detail_telepon">-</div>
@@ -514,7 +505,7 @@ function editPengguna(id) {
             document.getElementById('edit_telepon').value = user.telepon || '';
             document.getElementById('edit_role').value = user.role;
             document.getElementById('edit_desa').value = user.desa || '';
-            document.getElementById('edit_status').value = user.status;
+            
             document.getElementById('edit_password').value = '';
             
             document.getElementById('formEditPengguna').action = '/pengguna/update/' + id;

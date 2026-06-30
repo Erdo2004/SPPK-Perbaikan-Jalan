@@ -55,6 +55,7 @@ return [
     */
 
     'url' => env('APP_URL', 'http://localhost'),
+    'url' => env('APP_URL', 'https://elflike-unbanteringly-jackeline.ngrok-free.dev'),
 
     'asset_url' => env('ASSET_URL'),
 

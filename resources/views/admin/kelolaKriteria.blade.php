@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Kelola Data Kriteria dan Subkriteria')
-@section('page-title', 'Kelola Data Kriteria & Subkriteria Perkerasan')
+@section('page-title', 'Kelola Data Kriteria & Subkriteria')
 
 @section('content')
     @if(session('success'))

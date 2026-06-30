@@ -34,7 +34,7 @@ class PenggunaController extends Controller
             'role' => $request->role,
             'telepon' => $request->telepon,
             'desa' => $request->desa,
-            'status' => 'Aktif',
+            // 'status' => 'Aktif',
         ]);
 
         return redirect()->route('admin.kelolaPengguna')->with('success', 'Pengguna berhasil ditambahkan');
@@ -55,7 +55,7 @@ class PenggunaController extends Controller
                     'password' => $user->password,
                     'role' => $user->role,
                     'desa' => $user->desa,
-                    'status' => $user->status,
+                    // 'status' => $user->status,
                     'telepon' => $user->telepon,
                     'created_at' => $user->created_at,
                     'updated_at' => $user->updated_at
@@ -77,7 +77,7 @@ class PenggunaController extends Controller
             'role' => $request->role,
             'telepon' => $request->telepon,
             'desa' => $request->desa,
-            'status' => $request->status,
+            // 'status' => $request->status,
         ];
 
         if ($request->filled('password')) {

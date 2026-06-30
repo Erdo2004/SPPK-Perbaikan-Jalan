@@ -201,11 +201,17 @@
             </div>
             <div class="card-body">
                 <div class="d-flex justify-content-between mb-3 pb-2 border-bottom">
-                    <span><i class="bi bi-building me-2 text-secondary"></i>Total Desa</span>
+                   <a href="/admin/kelolaPengguna" class="text-decoration-none text-dark">
+                        <span>
+                            <i class="bi bi-building me-2 text-secondary"></i>Total Desa
+                        </span>
+                        </a >
                     <span class="fw-bold">{{ $totalDesa }}</span>
                 </div>
                 <div class="d-flex justify-content-between mb-3 pb-2 border-bottom">
+                    <a href="/admin/kelolaPengguna" class="text-decoration-none text-dark">
                     <span><i class="bi bi-person-badge me-2 text-success"></i>Kepala Desa Online</span>
+                    </a>
                     <span class="fw-bold text-success">{{ $onlineUsers }}</span>
                 </div>
                 <div class="d-flex justify-content-between">

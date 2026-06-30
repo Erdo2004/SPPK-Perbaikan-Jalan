@@ -1366,7 +1366,7 @@
                     <h5 class="footer-heading">Tautan Cepat</h5>
                     <ul class="list-unstyled">
                         <li class="mb-3"><a href="#home" class="footer-link"><i class="bi bi-chevron-right me-2"></i>Beranda</a></li>
-                        <li class="mb-3"><a href="#status" class="footer-link"><i class="bi bi-chevron-right me-2"></i>Status Laporan</a></li>
+                        <li class="mb-3"><a href="#alur" class="footer-link"><i class="bi bi-chevron-right me-2"></i>Alur Proses Pelaporan</a></li>
                         <li class="mb-3"><a href="#aktivitas" class="footer-link"><i class="bi bi-chevron-right me-2"></i>Aktivitas Terbaru</a></li>
                         <li class="mb-3"><a href="#lokasi" class="footer-link"><i class="bi bi-chevron-right me-2"></i>Lokasi Kantor</a></li>
                         <li class="mb-3"><a href="#kontak" class="footer-link"><i class="bi bi-chevron-right me-2"></i>Kontak</a></li>

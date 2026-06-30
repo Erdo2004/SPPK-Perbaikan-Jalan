@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use App\Models\User;
 
+
 class LoginController extends Controller
 {
     /**
@@ -37,9 +38,14 @@ class LoginController extends Controller
         ]);
 
         // Coba login standar Laravel
-        if (Auth::attempt($credentials)) {
+       if (Auth::attempt($credentials)) {
 
             $request->session()->regenerate();
+
+            // 🔥 UPDATE LAST LOGIN
+            $user = Auth::user();
+            $user->last_login = date('Y-m-d H:i:s');
+            $user->save();
 
             return $this->redirectToDashboard()
                 ->with('success', 'Login berhasil!');

@@ -38,7 +38,7 @@ class AdminController extends Controller
     // Total desa aktif (berdasarkan kepala desa aktif)
     $totalDesaAktif = DB::table('users')
                         ->where('role', 'kepala_desa')
-                        ->where('status', 'aktif')
+                       // ->where('status', 'aktif')
                         ->distinct('desa')
                         ->count('desa');
 
@@ -61,23 +61,22 @@ class AdminController extends Controller
     $statusCount = array_merge($defaultStatus, $statusCount);
 
     // Jumlah kepala desa aktif
-    $totalKadesAktif = DB::table('users')
-                         ->where('role', 'kepala_desa')
-                         ->where('status', 'aktif')
-                         ->count();
+  $totalKadesAktif = DB::table('users')
+    ->where('role', 'kepala_desa')
+    ->where('last_activity', '>=', now()->subMinutes(5))
+    ->count();
 
-    return view('admin.dashboard', compact(
-        'totalLaporan',
-        'onlineUsers',
-        'laporanBulanIni',
-        'totalUser',
-        'totalDesaAktif',
-        'totalDesa',
-        'statusCount',
-        'totalKadesAktif',
-        'laporanPerBulan'
-
-    ));
+return view('admin.dashboard', compact(
+    'totalLaporan',
+    'onlineUsers',
+    'laporanBulanIni',
+    'totalUser',
+    'totalDesaAktif',
+    'totalDesa',
+    'totalKadesAktif',
+    'laporanPerBulan',
+    'statusCount',
+));
 }
     public function kelolaLaporan()
 {
